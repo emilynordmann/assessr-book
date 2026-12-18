@@ -6,4 +6,4 @@ This book is licensed under Creative Commons Attribution-ShareAlike 4.0 Internat
 
 <!-- TODO: add the Zenodo DOI badge once the repository has been archived -->
 
-Nordmann, E. (2026) Marking with assessR: Writing and marking auto-assessed R assignments. v1.0. Retrieved from https://psyteachr.github.io/assessr-book/
+Nordmann, E. (2026) Marking with assessR: Writing and marking auto-assessed R assignments. v1.0. Retrieved from https://emilynordmann.github.io/assessr-book/

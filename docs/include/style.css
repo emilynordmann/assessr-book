@@ -125,3 +125,12 @@ a.video {
 }
 
 
+
+/* in-development notice shown on every page (include/dev-banner.html) */
+.dev-banner {
+  background-color: #983E82;
+  color: #ffffff;
+  text-align: center;
+  padding: 0.6em 1em;
+  font-size: 1rem;
+}

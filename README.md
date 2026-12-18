@@ -32,7 +32,10 @@ console output and screenshots quoted in the chapters still match.
 
 ## Still to do before publishing
 
-- Check the title and author in `_quarto.yml`. `repo-url` points at `emilynordmann/assessr-book`; change it, and the URL in `license.qmd`, if the book moves to the psyTeachR organisation.
+- Remove the in-development banner: delete the `include-before-body` lines in
+  `_quarto.yml` (the banner text is in `include/dev-banner.html`).
+- Check the title and author in `_quarto.yml`. `repo-url` and the URL in
+  `license.qmd` point at `emilynordmann/assessr-book`; change both if the book moves to the psyTeachR organisation.
 - Add a hex logo (`images/logos/logo.png`) and favicon, then add `cover-image`,
   `image` and `favicon` to `_quarto.yml`.
 - Check the Moodle menu names in chapters 6 and 9 against your Moodle.
