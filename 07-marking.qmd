@@ -1,0 +1,208 @@
+# Running the Marking {#sec-marking}
+
+```{r}
+#| label: setup-marking
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-marking .unnumbered .ilo}
+
+- [ ] Run Step 3 and read its progress lines and summary
+- [ ] Use the summary to spot a problem with a question before you review anything
+- [ ] Recognise the common problems with student files and decide what to do about them
+- [ ] Explain when the data files are copied into the submission folders
+
+## Set-up {#sec-setup-marking .unnumbered}
+
+::: {.callout-tip .activity}
+1. Open your `assessr_example` project and `assessr_pipeline.qmd`.
+2. Run Steps 0, 1, 2 and 2b. Check that Step 2b says `All validation checks passed.`
+:::
+
+## Run Step 3 {#sec-step3}
+
+Step 3 is the marking itself. One click does three things:
+
+1. decides whether the data files need to be copied into the student folders;
+2. runs your solution to build the key;
+3. marks each submission, task by task.
+
+::: {.callout-tip .activity}
+Run the Step 3 chunk and watch the console.
+
+If you already ran it in @sec-setup, it will tell you that everyone has been marked and skip straight to the summary. To watch it from scratch, delete everything in `pipeline_data/` except `README.md`, then run it again. Deleting that folder's contents is always safe: it just makes the pipeline start over.
+:::
+
+### The progress lines
+
+One line is printed as each submission finishes.
+
+```text
+=== Step 3c: Assessing all submissions ===
+Marking 8 submission(s). A line is printed as each one finishes.
+[1/8] ID 100000001 ok (1s; about 9s left)
+[2/8] ID 100000002 ok (0s; about 5s left)
+[3/8] ID 100000003 ok (0s; about 3s left)
+[4/8] ID 100000004 ok; CHECK FILE: code block renamed: question04 is called 'question4' (0s; about 2s left)
+[5/8] ID 100000005 ok (0s; about 2s left)
+```
+
+The example takes a few seconds. A real class with a large dataset takes longer, typically around ten seconds a student, and the estimate of the time left settles down after the first few.
+
+**`ok` means the file was read and marked.** It does not mean the student did well. A student who scored zero on everything is still `ok`.
+
+You may also see messages from students' code scattered among these lines, such as ggplot2 telling someone to pick a better bin width. They are harmless.
+
+::: {.callout-note}
+## You can stop and carry on
+
+Results are saved after every student. If you need your laptop back, press the red Stop button. When you run Step 3 again, it picks up where it stopped. The same goes for a crash or a power cut.
+:::
+
+### The summary
+
+```text
+=== Summary ===
+Total task assessments: 48
+Unique submissions assessed: 8
+  question01: 5/8 correct (62%)
+  question02: 7/8 correct (88%)
+  question03: 6/8 correct (75%)
+  question04: 6/8 correct (75%)
+  question05: 5/8 correct (62%)
+  question06: marked by hand on its review page (7/8 ran without an error)
+
+No failures - all submissions assessed successfully.
+```
+
+"Correct" here means that every criterion was met, so it counts Full credit only. These are the automatic marks before any review.
+
+**This is your first quality check, and it is a check on you, not on the students.** Look for a question with a surprisingly low percentage. When nearly everyone gets a question wrong, the usual cause is one of these:
+
+- the marking code has a mistake, such as a typo in an object name;
+- the question was stricter than you meant, for example about rounding;
+- the instructions were ambiguous, and most students read them the other way;
+- the solution is wrong.
+
+A question that 0% of students get right is almost never the students' fault.
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+Step 3 reports `question02: 2/68 correct (3%)` for a task that asks for a mean to two decimal places. What do you do first? `r mcq(c("Carry on. It was a hard question", answer = "Look at the marking code and a few answers for that question before reviewing anything", "Set RERUN_ALL to TRUE and run Step 3 again", "Give everyone the marks"))`
+
+`r hide("Explain this answer")`
+Three per cent is a signal that something is wrong with the question or the marking code, quite possibly the tolerance. Open the review page for that question (@sec-review) and look at what students actually answered. If the marking code needs to change, change it and re-mark (@sec-rerun) **before** you spend an hour reviewing.
+`r unhide()`
+:::
+
+## Submissions that could not be marked {#sec-unmarked}
+
+### No code file
+
+Near the top of the Step 3 output for the example is this:
+
+```text
+=== No .Rmd or .qmd submitted: 1 student(s) NOT marked ===
+  ID 100000007: no .Rmd or .qmd submitted (found: sleep_portfolio.html)
+Ask for an .Rmd/.qmd or mark these by hand; Step 9 leaves their grade blank.
+```
+
+This student uploaded their knitted file and not the file with their code in it. The pipeline has nothing to run, so they are left out of everything that follows: they get no review card, no grade and no feedback report, and their row in the Moodle worksheet is left blank.
+
+What happens next is a decision for your course. You might ask for the right file and treat it as a late submission (@sec-late), or mark the HTML by hand.
+
+### More than one code file
+
+If a student's folder holds two `.Rmd` or `.qmd` files, Step 3 stops and lists them. It will not guess which one to mark. Move the extra file out of the folder (don't delete it; put it somewhere outside `submissions/`) and run Step 3 again.
+
+### Failures
+
+Very occasionally a file can't be processed at all. Step 3 records these as failures, lists them with the error message and carries on with everyone else. After you fix or replace the file, run Step 3 again: it marks only the failures and anyone new.
+
+## Problems with student files {#sec-file-problems}
+
+After the progress lines, Step 3 lists files that need a look.
+
+```text
+Check these submission files (their marks may be zero for a reason the student did not intend):
+  ID 100000004: code block renamed: question04 is called 'question4'
+```
+
+The pipeline only marks a chunk whose name is **exactly** the name in the template. This student changed `question04` to `question4`, so their Activity 4 was not found and scored zero, although the code inside it is correct.
+
+These are the problems the pipeline can detect, roughly in order of how often we see them.
+
+| What the student did | What happens |
+|---|---|
+| Changed a chunk name (`question4`, `Question04`) | That task is not marked. Step 3 tells you the name they used |
+| Deleted the backticks that close a chunk | Everything up to the next backticks is read as code, which usually gives an error |
+| Damaged the opening line of a chunk | The chunk is not found |
+| Used their own file with unnamed chunks | Nothing is marked. Step 3 says how many chunks have no name |
+| Submitted the wrong file | No graded chunks are found |
+| Used the same chunk name twice | Only the last one is marked |
+| Pasted code from Word or a PDF | Curly quotes are a syntax error, so the task scores zero |
+| Saved the file in an old Windows encoding | The file is read anyway, and Step 3 notes it |
+
+In every case the reason is also written into the student's feedback for that task, so you will see it on the review page and they will see it in their report.
+
+**None of this changes a mark.** The pipeline reports the problem and leaves the decision to you. Should a student who wrote a correct *t*-test lose four points for deleting a zero from a chunk name? Some courses say yes, because following the template was part of the instructions and students were warned. Others give the marks and a stern note. Either is defensible. What matters is that you decide once and apply it to everyone, and that the decision is recorded. You make the change on the review page (@sec-moderate), where it is logged.
+
+::: {.callout-tip .activity}
+Open the file submitted by student 100000004 (in `submissions/Participant_100000004_assignsubmission_file/`).
+
+1. Find the renamed chunk.
+2. This student has a second problem, in Activity 1, which Step 3 did not list. What is it?
+
+`r hide("Answer")`
+Look closely at the quotation marks around `pass` in `question01`. They are curly quotes, the kind you get by pasting from Word. R can't read them, so the chunk gives a syntax error and scores zero.
+
+Step 3 doesn't list this under "Check these submission files", because the file itself is fine: the chunk was found and run. It shows up as an **error** on the review page for Activity 1, and you'll see it there in @sec-review.
+`r unhide()`
+:::
+
+## Data files {#sec-data-marking}
+
+The first thing Step 3 printed was about data.
+
+```text
+=== Step 3a: Copying data files to submission directories ===
+COPY_DATA is "auto": no graded task chunk (TASK_NAMES) in the solution, the student
+template or any submission reads a file, so the data files are not copied into the
+submission folders.
+```
+
+Remember that a student's setup chunk is never run. Their graded chunks use the data that **your solution** read in. So in most assessments, the students' folders don't need a copy of the data at all.
+
+The exception is a graded chunk that reads a file itself, with `read_csv()` or one of its relatives. Then the file has to be there when that chunk runs. With `COPY_DATA <- "auto"`, Step 3 looks through the graded chunks of your files and every submission, copies the data only if one of them reads a file, and tells you what it decided.
+
+You rarely need to change this. The one case is when the review pages show errors such as "cannot open file" or "does not exist" on a graded task. That means a task needed the data and `"auto"` did not see it. Then:
+
+1. set `COPY_DATA <- TRUE` and `RERUN_ALL <- TRUE` in Step 0 and run Step 0;
+2. run Step 3 again;
+3. set `RERUN_ALL` back to `FALSE`.
+
+::: {.callout-note collapse="true"}
+## Why not just copy the data every time?
+
+Space, mostly. One of our regression portfolios had 68 students and a 64 MB dataset, which is 4.3 GB of copies, all of which OneDrive then tried to upload. If an earlier run has left copies behind, `remove_copied_data()` lists them and `remove_copied_data(dry_run = FALSE)` deletes them. It only removes files that are identical to the ones in `data/`.
+:::
+
+## A word about safety {#sec-safety}
+
+Step 3 runs code written by students on your computer, with your access to your files. The pipeline blocks the obvious risks: code that tries to quit R, run system commands, delete files or change your working directory is stopped, an endless loop is cut off after `TASK_TIME_LIMIT` seconds, and one student's code can't change how the next student is marked.
+
+It is not a sandbox, though. Only ever mark files that you downloaded from Moodle yourself, and don't run the pipeline on a file that somebody emailed you without opening it and reading it first.
+
+## What Step 3 leaves behind {#sec-outputs-marking}
+
+Everything goes in `pipeline_data/`. You don't need to open any of it, but it helps to know that it is there.
+
+- `assessment_results.rds` holds every automatic mark, every piece of feedback and each student's code. Steps 4 to 9 all start from this file.
+- `assessment_review.csv` is the same information as a spreadsheet, if you want to look at it in Excel.
+- `plot_data.rds` holds the students' plots.
+- `no_code_submissions.csv` lists the students with no code file, so that Step 9 can explain their blank grades.
+- `marking_times.csv` records how long each task took, which is useful if one task is slow.

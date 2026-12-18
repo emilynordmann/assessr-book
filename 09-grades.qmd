@@ -1,0 +1,227 @@
+# Grades and Feedback {#sec-grades}
+
+```{r}
+#| label: setup-grades
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-grades .unnumbered .ilo}
+
+- [ ] Calculate grades from the reviewed marks
+- [ ] Use the cohort summary to check the marking before anything is released
+- [ ] Generate feedback reports and check them
+- [ ] Upload grades and feedback to Moodle
+
+The judgement is done. The last four steps turn your reviewed marks into the things students receive, and each of them takes a minute or two. The one that deserves your attention is Step 7, the summary, because it is your last chance to catch a problem while it is still cheap to fix.
+
+## Set-up {#sec-setup-grades .unnumbered}
+
+::: {.callout-tip .activity}
+1. Open your `assessr_example` project and `assessr_pipeline.qmd`.
+2. If you have restarted R, run Steps 0, 1 and 2 again.
+3. Check that you have run Step 5 since you last saved a review (@sec-step5).
+:::
+
+## Step 6: calculate grades {#sec-step6}
+
+Step 6 takes each student's credit on each task, looks up the points in `task-points.csv`, adds them up, and converts the total to a grade with `scheduleA.csv`.
+
+::: {.callout-tip .activity}
+Run the Step 6 chunk.
+:::
+
+```text
+Schedule A loaded: 23 grade bands
+Using reviewed results from: pipeline_data/marked.rds
+
+Score distribution:
+  Mean: 16.9 / 22
+  Median: 16.5 / 22
+  Min: 10, Max: 22
+
+Grade distribution:
+  A1: 2 (25%)
+  A5: 2 (25%)
+  B3: 3 (38%)
+  D2: 1 (12%)
+
+Per-question credit breakdown:
+  question01: Full=5, Partial=1, None=2
+  question02: Full=7, Partial=0, None=1
+  ...
+```
+
+These are the numbers from our reviews. Yours will differ if you marked the plots or the renamed chunk differently.
+
+Check the second line. `Using reviewed results` means that the grades are based on your reviews. If it says that it is using the **automatic** marks, no reviews have been imported: go back to @sec-step5.
+
+Step 6 writes `grading/all_grades_forUpload.csv`, with one row per student: their Moodle ID (in a column called `guid`), their `score` and their `Grade`. A more detailed file, `pipeline_data/task_credit_detail.csv`, has a row for every student and task, which is useful when a student asks where a mark came from.
+
+### When Step 6 stops
+
+Step 6 refuses to produce grades that might be wrong. It stops with a message if:
+
+- the grade table does not go up to your maximum score (@sec-schedule);
+- some answers have a reviewed mark and others don't, for instance because one question's review was never saved;
+- Step 3 has been run again since the reviews were imported, so that the reviews may belong to different results.
+
+Each message says what to do. The fix is usually to save the missing review or run Step 5 again.
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+In the example, student 100000005 got Full credit for Activities 1, 2 and 3 and no credit for Activities 4, 5 and 6. Use the scorecard in @sec-step0 and the grade table in `grading/scheduleA.csv`.
+
+* What is their score? `r fitb(10)`
+* What is their grade? `r fitb("D2", ignore_case = TRUE)`
+:::
+
+## Step 7: the cohort summary {#sec-step7}
+
+Step 7 has no chunk to run. You render a separate report.
+
+::: {.callout-tip .activity}
+In the `grading/` folder, open `summary_report.qmd` and click <if>Render</if>. This file is safe to render: it only reads the grades that Step 6 saved.
+:::
+
+![The top of the cohort summary report for the worked example.](images/marking/summary-report.png){#fig-summary fig-alt="A report titled Assessment Summary Report. Under the heading Grade distribution is a bar chart with every Schedule A grade from H to A1 along the x-axis and the number of students on the y-axis. There are bars at D2 (1 student), B3 (3 students), A5 (2 students) and A1 (2 students). Below the chart the text gives 8 submissions graded, a mean score of 16.9 out of 22, a median of 16.5, a minimum of 10 and a maximum of 22, followed by a table of the count and percentage of students at each grade."}
+
+The report has:
+
+- the **grade distribution**, as a chart and a table;
+- the **points per question**, showing how many students got Full, Partial and None on each;
+- the **mean points per question**;
+- a list of **students below the pass grade** you set in Step 0;
+- a list of **students with zero**.
+
+### What to look for
+
+Read it as if a colleague had done the marking and asked you to check it.
+
+- **Does the distribution look like this class?** You know roughly how the cohort has been doing. A mean that is two grade bands away from what you expected needs an explanation before it goes anywhere.
+- **Is there a question that almost nobody got right?** You looked at this after Step 3, but the numbers now include your review. A question that is still at 10% is telling you something about the question.
+- **Is there a question where nobody got Partial?** If you meant partial credit to be possible, the criteria may not be separating answers as you intended (@sec-tables-assess).
+- **Who is on the fail list and the zero list?** Look at each one. A zero is sometimes a student who did no work, and sometimes a student who submitted the wrong file or renamed every chunk (@sec-file-problems). Make sure you have made a decision about every one of them, and not just missed them.
+
+If something needs to change, go back and change it: edit the review (@sec-redo-review), or fix the marking code and re-mark (@sec-rerun). Then run Steps 5 and 6 and render the summary again. This loop is the reason the summary comes **before** the feedback.
+
+::: {.callout-warning}
+## The summary names students
+
+The fail list and the zero list contain Moodle IDs. The report is for the marking team and the exam board, not for students.
+:::
+
+## Step 8: feedback reports {#sec-step8}
+
+Step 8 writes a feedback report for every graded student and packages the reports for Moodle.
+
+::: {.callout-tip .activity}
+1. In Step 0, check `SHOW_COHORT_STATS` and `FEEDBACK_THEME` (@sec-step0). If you change either, run the Step 0 chunk again.
+2. Run the Step 8 chunk.
+3. In `feedback_reports/`, open the folder for student 100000002 and view `feedback_report.html` in your browser.
+:::
+
+![The feedback report for student 100000002.](images/marking/feedback-report.png){#fig-feedback fig-alt="A feedback report with a rainbow stripe across the top, titled Sleep Study Portfolio, Feedback Report. A box gives the score, 18 out of 22, and the grade, A5. A panel headed How the class did gives the class mean and median and a bar chart of the number of students at each letter grade from A to H. Below are buttons to show all, correct, partially correct or incorrect questions. Then one card per activity. Activity 1 is marked Partial credit, 2 out of 4, with the student's code, the feedback that the table did not have the same column names as the solution, a link to view the solution, and a note that 62% of the class got it fully correct. Activity 2 is marked Full credit, 2 out of 2."}
+
+Each report shows:
+
+- the student's **score and grade**;
+- **how the class did**, if `SHOW_COHORT_STATS` is on;
+- for every task, the **credit and points**, the student's **own code**, the **feedback** (yours, where you edited it), and the **solution**, which opens when they click "View solution";
+- the student's own plot, for plot tasks;
+- buttons to show only the questions they got wrong.
+
+### Check before you upload
+
+Open at least three reports before anything goes to Moodle: a strong student, a weak one and one whose marks you changed. You are checking that:
+
+- the score and grade match `all_grades_forUpload.csv`;
+- your edited feedback appears where you expect it, and reads sensibly next to the credit;
+- the solution shown for each task is what you want students to see;
+- the class statistics are appropriate for the size of the class.
+
+::: {.callout-tip .activity}
+Open the report for student 100000004 and find Activity 4. This is the student whose renamed chunk you gave credit for in @sec-moderate.
+
+* Does the report show Full credit for Activity 4? `r mcq(c(answer = "Yes, with the feedback I wrote", "No, it still shows the automatic mark"))`
+
+If it doesn't, the most likely reason is that the review was saved somewhere other than `reviews/`, or that Step 5 was not run again after saving. Fix that, then run Steps 5, 6 and 8 again.
+:::
+
+::: {.callout-important}
+## Feedback reports include the solution
+
+Every report contains your full solution code. If some students have extensions, think about when you release the feedback. You can generate reports for everyone now and upload them later, or hold everything back until the last submission is in.
+:::
+
+### The zip files
+
+Step 8 finishes by zipping the reports.
+
+```text
+=== Packaging feedback for Moodle upload ===
+Total feedback size is 0.2 MB -- fits in a single zip (limit: 90 MB)
+  Created feedback_upload.zip (8 students, ~0.2 MB)
+```
+
+The zip is saved in `grading/`. Inside it, each report sits in a folder with the same name as the student's submission folder, which is how Moodle knows whose it is. For a large class with lots of plots, the reports may be split across several zips to stay under Moodle's upload limit, and you upload each one in turn.
+
+If Step 8 stops and says it can't find a zip program, see @sec-requirements.
+
+## Step 9: the Moodle worksheet {#sec-step9}
+
+Step 9 takes the blank worksheet you downloaded from Moodle and fills in the `Grade` column.
+
+::: {.callout-tip .activity}
+Run the Step 9 chunk, then open `grading/grading-worksheet-completed.csv`.
+:::
+
+```text
+Join results:
+  Students with grades: 8
+  No .Rmd or .qmd submitted (NOT graded - grade by hand): 1
+    ID 100000007: no .Rmd or .qmd submitted (found: sleep_portfolio.html)
+  No submission in Moodle: 1
+```
+
+Everyone on the worksheet is accounted for, and the pipeline separates the reasons for a blank grade so that nobody slips through:
+
+- **No .Rmd or .qmd submitted.** They submitted something, but not a code file. This is the student who uploaded the HTML. You need to deal with them by hand.
+- **Submitted in Moodle but not graded.** They are on the worksheet as having submitted, but the pipeline has no grade for them. Check the failures from Step 3, and check that their folder is actually in `submissions/`.
+- **No submission in Moodle.** They didn't submit.
+
+The completed worksheet has exactly the same columns as the one you downloaded, so Moodle will accept it back.
+
+::: {.callout-warning}
+## Don't open and re-save the worksheet in Excel
+
+Excel likes to "help" with CSV files, by reformatting dates and dropping leading zeros, and Moodle can then reject the file. Open the completed worksheet to check it if you like, but close it without saving.
+:::
+
+## Upload to Moodle {#sec-upload}
+
+Both uploads happen on the assignment's submissions page, in the same menu you used to download the submissions.
+
+1. **Grades.** Choose the option to upload the grading worksheet and select `grading-worksheet-completed.csv`. Moodle shows you a confirmation screen listing what will change. Read it before you confirm.
+2. **Feedback.** Choose the option to upload multiple feedback files in a zip and select `feedback_upload.zip`. Again, Moodle lists the files it matched to students before you confirm. Repeat for each zip if there are several.
+
+Then check one student in Moodle: does the grade match, and does the feedback file open?
+
+::: {.callout-caution}
+## Uploading is not releasing, unless it is
+
+Whether students can see grades and feedback as soon as you upload them depends on how the assignment is set up, for example whether it uses a marking workflow or hidden grades. Check with your course lead **before** you upload if you are not sure. Once grades have been seen, they can't be unseen.
+:::
+
+## Checklist {#sec-checklist-grades}
+
+- [ ] Step 6 says it is using reviewed results.
+- [ ] The summary report has been read, and nothing in it is unexplained.
+- [ ] Every student on the fail and zero lists has been looked at.
+- [ ] At least three feedback reports have been opened and checked.
+- [ ] Every blank grade on the completed worksheet has a known reason.
+- [ ] You know when grades and feedback will become visible to students.
+- [ ] After the upload, one student's grade and feedback have been checked in Moodle.

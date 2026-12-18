@@ -1,0 +1,154 @@
+# Getting Set Up {#sec-setup}
+
+```{r}
+#| label: setup-setup
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-setup .unnumbered .ilo}
+
+- [ ] Check that your computer has what the pipeline needs
+- [ ] Download and open the worked example
+- [ ] Find your way around an assessR folder
+- [ ] Run the first steps of the pipeline
+
+## What you need {#sec-requirements}
+
+Not much. If your computer can knit the assignments you set, it can almost certainly mark them.
+
+- **R and RStudio.** Any recent version.
+- **Three packages for the pipeline:** <pkg>base64enc</pkg>, <pkg>jsonlite</pkg> and <pkg>knitr</pkg>.
+- **Whatever packages your assignment uses.** Student code runs on your computer, so if the assignment uses the <pkg>tidyverse</pkg>, you need it installed. The cohort summary report in Step 7 uses the tidyverse as well.
+- **A zip program**, for packaging the feedback in Step 8. On Windows, installing [Rtools](https://cran.r-project.org/bin/windows/Rtools/){target="_blank"} gives you one. Macs already have one.
+- **Chrome or Edge**, ideally. The review pages work in any browser, but saving your reviews takes one click fewer in these two.
+
+::: {.callout-tip .activity}
+Install any of the packages you are missing.
+
+```{r}
+#| label: install-setup
+#| eval: false
+#| code-summary: "Run in the console"
+install.packages(c("base64enc", "jsonlite", "knitr", "tidyverse"))
+```
+:::
+
+## Download the worked example {#sec-download}
+
+There are two downloads for this book.
+
+- <a href="downloads/assessr_example.zip" download>assessr_example.zip</a> is the Sleep Study Portfolio: the pipeline with all of the assessment files, the data, nine invented submissions and a blank grading worksheet already in place.
+- <a href="downloads/assessr_template.zip" download>assessr_template.zip</a> is the blank template. This is what you copy when you start a real assessment.
+
+::: {.callout-tip .activity}
+1. Download `assessr_example.zip` and unzip it.
+2. Move the `assessr_example` folder somewhere sensible. See the warning below about where.
+3. Open RStudio and choose <if>File > New Project... > Existing Directory</if>, then pick the `assessr_example` folder. Working in a project means the pipeline can find its folders.
+4. In the <if>Files</if> pane, open `assessr_pipeline.qmd`.
+:::
+
+::: {.callout-warning}
+## Synced folders
+
+If the folder is in OneDrive, every file the pipeline writes is uploaded. That is fine for a small class, but it can slow things down, and files that are being synced are sometimes locked just when R wants to write to them. If a step fails with a "cannot open file" or "permission denied" message about a file in `pipeline_data/`, pause syncing and run the step again.
+
+Wherever you keep it, remember that a real marking folder holds student work and marks. Keep it somewhere that only the marking team can reach.
+:::
+
+## A tour of the folder {#sec-tour}
+
+Every assessR folder has the same shape.
+
+```text
+assessr_example/
+  assessr_pipeline.qmd     the pipeline: open this and run it top to bottom
+  assessment/              the solution, marking code, student template and points
+  data/                    the data files students were given
+  submissions/             one folder per student, as downloaded from Moodle
+  grading/                 the grade table, the Moodle worksheet, grades and zips
+  reviews/                 the review pages and your saved reviews
+  feedback_reports/        one feedback report per student
+  pipeline_data/           working files you don't normally need to open
+  examples/                what the feedback reports look like
+```
+
+You put things **in** to four of these folders and the pipeline writes things **out** to the rest.
+
+| Folder | You provide | The pipeline writes |
+|---|---|---|
+| `assessment/` | The three assessment files and `task-points.csv` | Nothing |
+| `data/` | The data files, exactly as students got them | Nothing |
+| `submissions/` | The folders downloaded from Moodle | Nothing, usually (see @sec-data-marking) |
+| `grading/` | `scheduleA.csv` and the blank `grading-worksheet.csv` | Grades, the summary report, the feedback zips and the completed worksheet |
+| `reviews/` | Your saved reviews (from the browser) | The review pages |
+| `feedback_reports/` | Nothing | The feedback reports |
+| `pipeline_data/` | Nothing | Marking results, the moderation log and other working files |
+
+Each folder has a `README.md` that says what belongs there. They are worth a read the first time.
+
+::: {.callout-tip .activity}
+Look inside `submissions/`. Each student has a folder called something like `Participant_100000001_assignsubmission_file`. This is how Moodle names them when you download all submissions with the "in folders" option ticked.
+
+* The number in the folder name is the student's `r fitb(c("Moodle ID", "Moodle participant ID", "participant ID", "ID", "participant number"), ignore_case = TRUE, width = 20)`.
+
+The pipeline uses that number to match grades back to students, so never rename these folders.
+
+Now open three or four of the students' files. Can you spot what each one got wrong? One student's folder has no `.Rmd` file at all.
+:::
+
+## Run the first steps {#sec-first-steps}
+
+You are going to run the example as far as the automatic marking. Don't worry about understanding the output yet; @sec-configure and @sec-marking go through it line by line.
+
+::: {.callout-tip .activity}
+1. In `assessr_pipeline.qmd`, scroll to **Step 0: Assessment configuration**. The settings are already filled in for the example. Click the green arrow at the top right of the chunk to run it.
+2. Check the console. You should see the assessment name, six tasks and a maximum score of 22.
+3. Run the chunks for **Step 1**, **Step 2** and **Step 2b** in order. Step 2b should finish with `All validation checks passed.`
+4. Run the chunk for **Step 3**. It prints a line for each student as it goes.
+:::
+
+When Step 3 finishes, you should see this summary:
+
+```text
+=== Summary ===
+Total task assessments: 48
+Unique submissions assessed: 8
+  question01: 5/8 correct (62%)
+  question02: 7/8 correct (88%)
+  question03: 6/8 correct (75%)
+  question04: 6/8 correct (75%)
+  question05: 5/8 correct (62%)
+  question06: marked by hand on its review page (7/8 ran without an error)
+```
+
+Eight submissions were marked, because the ninth student uploaded only a knitted HTML file. Step 3 told you that too, further up.
+
+::: {.callout-warning}
+## "could not find function" or "object not found"
+
+The steps build on each other. Step 3 uses functions made in Steps 1 and 2 and settings made in Step 0. If you restart R, or come back the next day, run Steps 0, 1 and 2 again before anything else. They take a second or two and they never change any marks.
+:::
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+* You close RStudio after Step 3 and come back tomorrow to make the review pages (Step 4). What do you run first? `r mcq(c("Just Step 4", "Step 3 again, then Step 4", answer = "Steps 0, 1 and 2, then Step 4", "Everything from the top with Run All"))`
+
+`r hide("Explain this answer")`
+Steps 0 to 2 only load settings and functions, so they are quick and safe to re-run. You don't need to run Step 3 again: its results were saved to `pipeline_data/`. (If you did run it, it would notice that everyone has already been marked and skip them.)
+`r unhide()`
+:::
+
+## Starting your own assessment {#sec-own}
+
+When you are ready to use assessR for real, the routine is:
+
+1. Unzip `assessr_template.zip` and rename the folder for your assessment, for example `RM1 Portfolio 2026-27`.
+2. Make it an RStudio project, as you did above.
+3. Add your files (@sec-files and @sec-assess-code).
+4. Edit Step 0 (@sec-configure).
+
+Use a fresh copy of the template for every assessment. The pipeline's working files belong to one set of submissions, and sharing a folder between two assessments ends in tears.

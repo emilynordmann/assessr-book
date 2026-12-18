@@ -1,0 +1,60 @@
+---
+number-offset: 0
+---
+
+# Overview {-}
+
+This book teaches you how to use assessR, a marking pipeline for R Markdown and Quarto coding assignments. assessR runs each student's code, compares what they made with what your solution made, and gives you review pages, grades and a feedback report for every student. You stay in charge of the marks: the pipeline does the repetitive part and shows you its working so you can check and change it.
+
+The book is written for teaching staff and graduate teaching assistants who set or mark coding assignments in R. You need to be comfortable writing R at the level you teach it, and you need to know how to run a code chunk in RStudio. You do not need to know anything about how the pipeline works inside.
+
+By the end of this book, you will be able to:
+
+- Explain how assessR decides whether an answer is right
+- Write a solution, a student template and marking code that work together
+- Design questions that the pipeline can mark fairly, and spot the ones it can't
+- Run the pipeline on a set of Moodle submissions
+- Review and moderate the automatic marks, including marking plots by hand
+- Produce grades, a cohort summary, feedback reports and a completed Moodle grading worksheet
+- Deal with late submissions and re-runs without losing work
+
+::: {.callout-note}
+## Book version
+
+This book describes the December 2026 version of the assessR pipeline template. It was created using `r R.version.string` (`r R.version$nickname`) and rendered with Quarto version `r quarto::quarto_version()`.
+
+If your copy of `assessr_pipeline.qmd` has no `COPY_DATA` setting in Step 0, you have an older version. See `UPGRADING.md` in the template folder.
+:::
+
+## Structure of the book
+
+The book has three parts.
+
+- **Getting started** (@sec-how and @sec-setup) explains what the pipeline does and gets a worked example running on your computer.
+- **Writing assessments** (@sec-files to @sec-fair) covers the files you write before students ever see the assignment. Read this part when you are designing an assessment.
+- **Marking** (@sec-configure to @sec-late) walks through the pipeline step by step. Read this part when the submissions are in. If a colleague wrote the assessment and you are only marking it, you can start here.
+
+The reference chapters at the end list every comparison function and every setting, and what to do when something goes wrong.
+
+## The worked example
+
+Every chapter uses the same small assessment, the **Sleep Study Portfolio**. It has six activities worth 22 points and comes with nine invented student submissions, each of which goes wrong in a way we have seen real submissions go wrong. All of the data and all of the students are made up.
+
+You will download it in @sec-setup. We strongly recommend that you run it as you read. The pipeline is much easier to understand once you have watched it mark something.
+
+## How to use this book
+
+assessR is like any other bit of R: you learn it by using it, and you will make mistakes while you do. That is fine, and the pipeline is built for it. It stops with a message when your files don't line up, it saves the marking after every student, and it keeps a backup of your reviews. Very little that you do in the worked example can't be undone by deleting the folder and unzipping it again, so change things and see what happens.
+
+Throughout the book, boxes like this one ask you to do something:
+
+::: {.callout-tip .activity}
+Read the three parts listed above and decide where you need to start.
+:::
+
+```{r}
+#| label: write-bib
+#| include: false
+knitr::write_bib(c("base", "knitr", "rmarkdown", "glossary", "webexercises"),
+                 "include/packages.bib")
+```

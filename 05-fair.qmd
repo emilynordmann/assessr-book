@@ -1,0 +1,189 @@
+# Questions That Mark Fairly {#sec-fair}
+
+```{r}
+#| label: setup-fair
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-fair .unnumbered .ilo}
+
+- [ ] Identify questions that the pipeline would mark unfairly
+- [ ] Rewrite an instruction so that it can be marked automatically
+- [ ] Test an assessment on your own answers before students see it
+
+A question marks fairly when a student who understood the task gets the marks and a student who didn't, doesn't. Automatic marking is unforgiving about details that a human marker would wave through: a capital letter, a rounded number, a different name. This chapter is about writing questions where those details either don't arise or are clearly part of what you asked for.
+
+Everything here follows from the three facts in @sec-task-how. If you skipped that section, go back and read it now.
+
+## Say exactly what to call things {#sec-names-fair}
+
+The marking code looks for an object by name. A student who gives the right answer the wrong name gets nothing from the automatic marking, and you have to find them and fix it by hand at review.
+
+::: {.callout-warning}
+## Poor example
+
+> Remove the participants who failed the attention check.
+:::
+
+::: {.callout-tip}
+## Better example
+
+> Create an object called `dat_clean` that contains only the participants who passed the attention check.
+:::
+
+Do the same for column names. `summarise(mean = mean(wellbeing))` and `summarise(mean_wellbeing = mean(wellbeing))` are equally good answers to "calculate the mean wellbeing score", and only one of them matches your solution. So name the columns in the instruction:
+
+> ... with three columns named `n`, `mean_wellbeing` and `sd_wellbeing`.
+
+Leaving `dat_clean <- NULL` in the template chunk helps too, because the name is right there.
+
+In the worked example, one student called their table `clean`. They got no credit for Activity 1. But notice that they lost nothing else: Activity 3 uses `dat_clean`, and theirs ran on the solution's copy.
+
+::: {.callout-warning}
+## A renamed object can break a later task
+
+It works the other way round as well. Suppose that student had gone on to write `group_summary <- clean |> ...` in Activity 3. The solution never made anything called `clean`, so that line would give an error: `object 'clean' not found`. Their Activity 3 would fail because of a naming choice in Activity 1.
+
+This is the strongest reason to insist on exact names, and to tell students that every task must use the names given in the instructions.
+:::
+
+## Load every package in the solution {#sec-packages-fair}
+
+Only the graded chunks of a student's file are run. If a student loads <pkg>janitor</pkg> in their setup chunk and uses `clean_names()` in a task, that task fails with `could not find function "clean_names"`, even though it worked perfectly on their computer.
+
+You can prevent most of this in two ways.
+
+- Load every package students have been taught in the **solution's** setup chunk, whether or not your own answers use it.
+- Tell students that if they use any other package, they must call `library()` **inside the task chunk** that uses it.
+
+## Decide how exact a table has to be {#sec-tables-fair}
+
+`tbls_identical()` means identical. The following all fail it:
+
+- a rounded column;
+- an extra column, or a missing one;
+- a column name with different capitals;
+- numbers stored as text.
+
+Row order and column order are fine.
+
+For each table task, pick one of these approaches.
+
+1. **Be explicit, and accept that it is strict.** "Do not round the values." "Keep only these columns." This suits tasks where following the specification is the point.
+2. **Add criteria for partial credit**, such as `tbl_same_dims()` or `tbl_cols_equal()` on the column that matters most (@sec-tables-assess).
+3. **Ask for less.** If you only care about one number, ask students to save that number and check it with `num_vals_close()` and a tolerance.
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+The solution to a task is:
+
+```r
+age_summary <- dat |>
+  summarise(mean_age = mean(age), sd_age = sd(age))
+```
+
+and the marking code is `._ar$age_summary <- tbls_identical("age_summary", ._as)`.
+
+Which of these student answers gets the mark?
+
+```{r}
+#| label: fair-mcq
+#| echo: false
+#| results: asis
+c(x      = "`summarise(dat, mean_age = round(mean(age), 1), sd_age = round(sd(age), 1))`",
+  x      = "`summarise(dat, Mean_Age = mean(age), SD_Age = sd(age))`",
+  answer = "`summarise(dat, sd_age = sd(age), mean_age = mean(age))`",
+  x      = "`summarise(dat, mean_age = mean(age), sd_age = sd(age), n = n())`") |>
+  longmcq() |> cat()
+```
+
+`r hide("Explain this answer")`
+Only the column order differs in the third answer, and column order doesn't matter. The others fail because of rounding, capital letters and an extra column. All four students clearly know how to use `summarise()`, which is the argument for either very explicit instructions or more than one criterion.
+`r unhide()`
+:::
+
+## Set a tolerance for every number {#sec-tolerance-fair}
+
+The default tolerance in `num_vals_close()` is 0.002, as an absolute difference. That is far too loose for *p*-values and proportions near zero, where 0.0004 would match 0.0012. It can be too tight for big numbers, where a student who sensibly rounds 15234.46 to 15234.5 would be marked wrong.
+
+So never rely on the default. For each number, ask "what is the worst answer I would still accept?" and set the tolerance just above that difference. The table in @sec-numbers-assess has some starting points.
+
+And say what you want in the instruction: "to 2 decimal places", "do not round", "as a proportion between 0 and 1, not a percentage".
+
+## Make multiple-choice answers numbers {#sec-mcq-fair}
+
+Number the options and ask for the number.
+
+> Replace `NULL` with the number of your answer, without quotes.
+
+Then:
+
+- `answer_q5 <- 2` gets the mark.
+- `answer_q5 <- "2"` does not. It is text, not a number.
+- `answer_q5 <- c(2, 4)` does not. Several values never count, so nobody can hedge.
+
+"Without quotes" in the instruction saves a few students every year.
+
+## Set the seed inside the chunk {#sec-seed-fair}
+
+Anything random (`sample()`, `rnorm()`, a bootstrap, a simulation) only matches the solution if both start from the same seed. A seed set in the setup chunk won't do, because each task is run separately. Put `set.seed()` on the first line of the task chunk, in the solution **and** in the template, and tell students to leave it there.
+
+````
+```{{r question08}}
+set.seed(8675309)
+boot_sample <- NULL
+```
+````
+
+## Keep file reading out of graded tasks {#sec-reading-fair}
+
+Read the data in the setup chunk, not in a task. It keeps wrong file paths out of the marks altogether, and it means the pipeline doesn't need to copy your data into every student's folder (@sec-data-marking).
+
+If reading a file is the skill you are assessing, you can make it a graded task. The pipeline spots this and copies the data for you. Just be aware that every student with a path that only works on their own laptop will get an error.
+
+## Things students must not do {#sec-forbidden-fair}
+
+A few functions have no place in a submitted file, and the pipeline removes them before it runs a student's code: `install.packages()`, `setwd()`, `View()`, `help()` and `?`, among others. The line is commented out, the rest of the chunk still runs, and the student's feedback tells them which function was removed.
+
+So a stray `View(dat_clean)` costs a student nothing. But a chunk that depends on the removed line, such as one that relies on `setwd()` to find a file, will fail. It is kinder to warn students in the template than to let them find out from their feedback.
+
+## Test it before students see it {#sec-test-fair}
+
+You would not release an exam without checking the answers. The equivalent here is to run the pipeline on a few submissions you write yourself, **before** the assessment goes out. Changing a question is easy now and impossible later.
+
+Make a folder for each pretend student in `submissions/`, named like Moodle's (`Participant_1_assignsubmission_file`, `Participant_2_assignsubmission_file` and so on). You need at least these:
+
+| Pretend student | What you expect | What it tells you if you don't get it |
+|---|---|---|
+| A copy of the solution | Full marks on every task | The marking code has a mistake, or a task depends on something outside its chunk |
+| A copy of the blank template | Zero on every task | A criterion is being met by doing nothing |
+| A copy of the solution with each typical mistake you can think of | The partial credit you intended | Your criteria don't separate the answers the way you thought |
+| An answer that is right, but written differently from yours | Full marks | The question is checking **how**, not **what** |
+
+Then run Steps 0 to 4 and look at the review pages.
+
+::: {.callout-tip .activity}
+In the automatic marks from Step 3, the worked example's blank template would **not** get zero. Look at `assess_code.Rmd` and work out which activity gives marks for a blank answer, and why.
+
+`r hide("Answer")`
+Activity 6, the plot. Its marking code sets `fig_complete` to `TRUE` for everyone, so until the plot question has been reviewed, an empty chunk has full credit (@sec-plots-assess). That is by design, because plots are marked by hand. But this is exactly the kind of thing the blank-template test is for: you should know about it before you mark, not find out afterwards.
+`r unhide()`
+:::
+
+Ask a colleague or a GTA to attempt the assessment as well, if you can. They will name things in ways you never thought of.
+
+## Checklist {#sec-checklist-fair}
+
+- [ ] Every instruction names the object to create, and the columns if it is a table.
+- [ ] No task depends on an object that only exists if the student named something their own way.
+- [ ] The solution's setup chunk loads every package that has been taught.
+- [ ] Every table task says whether to round and which columns to keep, or has more than one criterion.
+- [ ] Every `num_vals_close()` has its own `tolerance`.
+- [ ] Multiple-choice answers are numbers, and the template says "without quotes".
+- [ ] Every task that uses random numbers sets the seed inside its chunk.
+- [ ] No graded task reads a file, unless that is what you are assessing.
+- [ ] The solution gets full marks and a blank template gets what you expect.

@@ -1,0 +1,232 @@
+# The Assessment Files {#sec-files}
+
+```{r}
+#| label: setup-files
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-files .unnumbered .ilo}
+
+- [ ] Write a solution file with one named chunk per task
+- [ ] Turn a solution into a student template
+- [ ] Complete `task-points.csv` so the points match your marking scheme
+- [ ] Check that the grade table matches your maximum score
+
+This chapter covers three of the four things in the `assessment/` folder: the solution, the student template and the points. The marking code gets @sec-assess-code to itself.
+
+## Set-up {#sec-setup-files .unnumbered}
+
+::: {.callout-tip .activity}
+1. Open your `assessr_example` project from @sec-setup.
+2. From the `assessment/` folder, open `solution.Rmd` and `student_template.Rmd` side by side.
+:::
+
+## Start with the solution {#sec-solution}
+
+Write the solution first. It is the assignment, the answer key and the thing every student is compared with, so it is worth getting right before you write anything else.
+
+A solution file is an ordinary R Markdown or Quarto file with:
+
+- a **setup chunk** that loads packages and reads the data;
+- your instructions to students, as normal text;
+- **one named chunk per task**, containing the correct code.
+
+Here is the start of the worked example's solution.
+
+````
+```{{r setup, message=FALSE, warning=FALSE}}
+library(tidyverse)
+
+dat <- read_csv("data/sleep_study.csv")
+```
+
+## Activity 1
+
+Create an object called `dat_clean` that contains only the participants who
+passed the attention check. Keep only the columns `id`, `group`, `pet`,
+`sleep_hours` and `wellbeing`, in that order.
+
+```{{r question01}}
+dat_clean <- dat |>
+  filter(attention == "pass") |>
+  select(id, group, pet, sleep_hours, wellbeing)
+```
+````
+
+The data are invented. `sleep_study.csv` describes 120 participants in a made-up study of a sleep app:
+
+* `id`: participant ID
+* `group`: whether they used the `app` or were in the `control` group
+* `pet`: whether they have a `cat`, a `dog` or `none`
+* `sleep_hours`: average hours of sleep per night
+* `wellbeing`: score on a wellbeing questionnaire
+* `attention`: whether they `pass` or `fail` the attention check
+
+### Naming the chunks
+
+The chunk names are how the pipeline finds each task, so choose a pattern and stick to it. The template's default is `question01`, `question02` and so on, and unless you have a reason to do something else, use that. With these names you only have to tell the pipeline how many tasks there are.
+
+You can give a chunk its name in either of the usual ways.
+
+````
+```{{r question01}}
+```
+
+```{{r}}
+#| label: question01
+```
+````
+
+Chunk options after the name are fine, so `{r question06, echo=FALSE}` works. Chunks that aren't tasks, such as `setup`, can be called anything.
+
+::: {.callout-warning}
+## Two zeros or none
+
+`question1` and `question01` are different names. Use two digits from the start, so that `question10` sorts after `question09`, and never mix the two styles within a file.
+:::
+
+### What each task should make
+
+The marking code can only check things that exist after the student's chunk has run. So nearly every task should end with the student **saving something under a name you chose**:
+
+- a table (`dat_clean`, `group_summary`);
+- a single number (`n_excluded`);
+- the result of a test (`wellbeing_test`);
+- the number of a multiple-choice option (`answer_q5`).
+
+The exception is a plot. A plot task just draws the plot, and you mark it by eye.
+
+::: {.callout-tip .activity}
+Read through all six tasks in `solution.Rmd`. For each one, write down the name of the object the student has to create.
+
+`r hide("Check your answers")`
+1. `dat_clean`, a table
+2. `n_excluded`, a single number
+3. `group_summary`, a table
+4. `wellbeing_test`, the result of `t.test()`
+5. `answer_q5`, the number of a multiple-choice option
+6. Nothing: Activity 6 is a plot
+`r unhide()`
+:::
+
+### The setup chunk does a lot of work
+
+Remember from @sec-task-how that a student's own setup chunk is never run. Whatever is in **your** setup chunk is what every student's code gets. So the solution's setup chunk should:
+
+- load **every package** a reasonable answer might use, not only the ones your own answer uses;
+- read the data, using the same path the template uses.
+
+::: {.callout-important}
+## Check that the solution runs from a clean session
+
+Restart R and knit the solution before you do anything else with it. If it only runs because of something left over in your environment, the pipeline will stop at Step 3 with `Solution code failed`.
+
+To knit it, the data has to be where the solution looks for it. The example reads `data/sleep_study.csv`, so knit a copy of the solution that sits next to the `data/` folder, not the one inside `assessment/`.
+:::
+
+## Make the student template {#sec-template}
+
+The template is the solution with the answers taken out. The safest way to make it is to save a copy of the solution and delete the code from each task chunk, because then the chunk names can't drift apart.
+
+What you leave in each chunk is up to you. We like to leave the object name with `NULL`, because it tells students exactly what to call their answer:
+
+````
+```{{r question01}}
+dat_clean <- NULL
+```
+````
+
+Three more things belong in every template.
+
+**Tell students what not to touch.** The example starts with:
+
+> Do not change the names of the code chunks or the names of the objects you are asked to create. Do not delete any of the backticks.
+
+It feels heavy-handed. It also prevents the three most common reasons for a zero that the student didn't deserve (see @sec-file-problems).
+
+**Give exact names in every instruction.** "Save the result as `group_summary`" can be marked automatically. "Summarise wellbeing by group" can't, because you have no idea what the student will call it.
+
+**Use the same data path as the solution.** If the solution reads `data/sleep_study.csv`, so should the template.
+
+::: {.callout-tip .activity}
+Compare `student_template.Rmd` with `solution.Rmd`.
+
+* How many chunks have the same name in both files? `r fitb(7)`
+* True or false: the template's setup chunk is different from the solution's. `r torf(FALSE)`
+:::
+
+::: {.callout-note collapse="true"}
+## Do students need to knit their file?
+
+That is up to you. The pipeline marks the `.Rmd` or `.qmd` file, not the knitted output, so it doesn't need the HTML. Many courses still ask students to check that their file knits, because it is a good habit and it catches missing backticks. Just make sure they know to upload the `.Rmd` or `.qmd`. In the example, one student uploaded only the HTML and could not be marked.
+:::
+
+## Set the points {#sec-points}
+
+Points live in `assessment/task-points.csv`, so that you never have to edit them in code. There is one row per task.
+
+```text
+task,full_points,partial_points,none_points,label
+question01,4,2,0,Activity 1
+question02,2,1,0,Activity 2
+question03,4,2,0,Activity 3
+question04,4,2,0,Activity 4
+question05,2,1,0,Activity 5
+question06,6,3,0,Activity 6
+```
+
+* `task`: the chunk name.
+* `full_points`: points for full credit.
+* `partial_points`: points for partial credit. This is only used if the task can get partial credit, which means it has more than one criterion or it is a plot. For a single-criterion task such as `question02`, the number is ignored.
+* `none_points`: points for no credit. Leave it at 0.
+* `label`: what students see in their feedback, such as "Activity 1". If you leave it blank, students see the chunk name.
+
+You can open and edit the file in Excel, as long as you save it as a CSV. Half points such as `1.5` are allowed.
+
+The **maximum score** is the sum of the `full_points` column. In the example that is 4 + 2 + 4 + 4 + 2 + 6 = 22.
+
+## Check the grade table {#sec-schedule}
+
+Step 6 turns each student's points into a grade using `grading/scheduleA.csv`. The file that ships with the template is the University of Glasgow's 22-point Schedule A: 22 points is an A1, 21 is an A2, and so on down to 0, which is an H.
+
+The table has to run from 0 to your maximum score. The example adds up to 22, so the shipped table fits and there is nothing to change.
+
+If your assessment is out of anything else, you have two choices.
+
+- **Change the points** so that they add up to 22. This is usually the easier option.
+- **Edit `scheduleA.csv`** so that the `Points` column runs from 0 to your maximum and each row has the grade you want for that score. This is a marking-scheme decision, so agree it with your course lead.
+
+::: {.callout-warning}
+## The blank template doesn't add up
+
+The blank template ships with ten tasks at 2 points each, which is 20, and a grade table out of 22. This is deliberate: Step 6 refuses to run until the two agree, so you can't forget to check. If you see `grading/scheduleA.csv goes up to 22 points, but this assessment is out of 20`, this is why.
+:::
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+You are setting an assessment with 8 tasks. Seven are worth 2 points each and the last one, a plot, is worth 6.
+
+* What is the maximum score? `r fitb(20)`
+* Will the shipped `scheduleA.csv` work without changes? `r mcq(c("Yes", answer = "No"))`
+
+`r hide("Explain these answers")`
+7 × 2 + 6 = 20, and the shipped table runs to 22. A student with full marks would be given the grade for 20 points on a 22-point scale, an A3, without any error at all. That is exactly the silent mistake Step 6 is there to stop. You could make the plot worth 8 points, or edit the grade table.
+`r unhide()`
+:::
+
+## Checklist {#sec-checklist-files}
+
+Before you move on to the marking code:
+
+- [ ] The solution knits from a clean R session.
+- [ ] Every task has its own chunk, named in the same pattern.
+- [ ] Every task except plots saves an object with a name given in the instructions.
+- [ ] The solution's setup chunk loads every package students might use.
+- [ ] The template was made from the solution, and has the same chunk names and the same data path.
+- [ ] The template tells students not to change chunk names, object names or backticks.
+- [ ] `task-points.csv` has a row for every task.
+- [ ] The grade table runs from 0 to the sum of `full_points`.

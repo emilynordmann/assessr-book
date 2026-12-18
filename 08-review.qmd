@@ -1,0 +1,263 @@
+# Reviewing and Moderating {#sec-review}
+
+```{r}
+#| label: setup-review
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-review .unnumbered .ilo}
+
+- [ ] Generate the review pages and find your way around one
+- [ ] Change an automatic mark and edit the feedback that goes with it
+- [ ] Mark a plot task by choosing a level
+- [ ] Save your reviews where the pipeline can find them, and import them
+- [ ] Use the moderation log to see what was changed
+
+The automatic marks from Step 3 are a first draft. This chapter is where you turn them into marks that you are prepared to put your name to. It is the part of the pipeline that takes real time and real judgement, and nothing after it works properly until it is done.
+
+## Set-up {#sec-setup-review .unnumbered}
+
+::: {.callout-tip .activity}
+1. Open your `assessr_example` project and `assessr_pipeline.qmd`.
+2. If you have restarted R since you ran Step 3, run Steps 0, 1 and 2 again.
+:::
+
+## Step 4: make the review pages {#sec-step4}
+
+::: {.callout-tip .activity}
+Run the Step 4 chunk. Then, in the <if>Files</if> pane, open the `reviews/` folder. Click on `review_question01.html` and choose <if>View in Web Browser</if>.
+:::
+
+Step 4 writes one page per question: `review_question01.html`, `review_question02.html` and so on. Each one is a single file with everything inside it, so it works offline and you can hand a question to a co-marker by sending them one file.
+
+::: {.callout-caution}
+## Review pages contain student work
+
+Each page holds every student's code for that question. Treat the files as you would a pile of exam scripts, and share them only with the marking team.
+:::
+
+## Around a review page {#sec-page-review}
+
+![The review page for Activity 1 of the worked example.](images/marking/review-tables.png){#fig-review-tables fig-alt="A web page titled Review: Activity 1. Tabs along the top link to Activities 1 to 6. A grey bar reads Total 8, Auto-correct 5, Auto-incorrect 3, Errors 1, Not yet reviewed 0. Below a collapsed Solution Code box are five filter buttons: Show All, Incorrect Only, Correct Only, Errors Only and Not Yet Reviewed. Three cards with red left edges follow, for students 100000002, 100000004 and 100000008, each showing the student's code, two tick boxes called clean_rows and clean_table, and a feedback box. The second card has an Error badge and a red error message. A fourth card with a green edge is marked Correct and Same code as 4 others. A Save Review button sits at the bottom right."}
+
+From top to bottom, the page has:
+
+- **Tabs** for the other questions. They link to the other files in `reviews/`.
+- **A summary bar** with the number of answers that were automatically correct and incorrect, the number that gave an error, and the number you have not yet reviewed.
+- **The solution code**, folded away. Click to open it. On a plot question, the solution's plot is here too.
+- **Filter buttons** to show only the incorrect answers, only the correct ones, only the errors or only the ones you have not reviewed.
+- **One card per student.**
+- **The Save Review button**, which stays at the bottom of the window.
+
+Incorrect answers come first, because they are the ones that need you. Answers that are word-for-word the same are put next to each other.
+
+### A student's card
+
+Each card shows:
+
+- the student's Moodle ID, and **badges**: Correct or Incorrect, Error if their code gave one, and "Same code as *n* others" if several students wrote exactly the same thing;
+- their **code** for this task (folded away for correct answers; click "Code" to open it);
+- the **error message**, if there was one;
+- for some tasks, the student's output next to the expected output;
+- a **tick box for each criterion** in your marking code, ticked if it was met;
+- the **feedback** the student will get, in a box you can type in.
+
+::: {.callout-tip .activity}
+On the Activity 1 page, find the card for student 100000002.
+
+* Which criterion did they meet? `r mcq(c(answer = "clean_rows", "clean_table", "Both", "Neither"))`
+* What credit will they get for this task if you change nothing? `r mcq(c("Full", answer = "Partial", "None"))`
+
+Now open their code. Does the automatic mark seem fair to you?
+
+`r hide("Our view")`
+They filtered correctly but kept all six columns when the task asked for five. The marking code was written to give partial credit for exactly this (@sec-tables-assess), and the feedback tells them that the column names were wrong. We would leave it as it is.
+`r unhide()`
+:::
+
+## Changing a mark {#sec-moderate}
+
+You change a mark by ticking or unticking criteria. The credit follows from the ticks in the same way as it did automatically: all ticked is Full, some is Partial, none is None.
+
+Whenever you change a mark, **change the feedback as well**. The feedback box still holds whatever the pipeline wrote, and a student who is given full credit next to a message saying their object was not defined is going to be confused. The page helps you here: a card whose mark has changed but whose feedback hasn't is highlighted, and you are asked to confirm when you save.
+
+Let's work through a real case. Student 100000004 renamed a chunk, so their correct *t*-test was not marked (@sec-file-problems).
+
+::: {.callout-tip .activity}
+1. Click the **Activity 4** tab at the top of the page.
+2. Find student 100000004. Their card is near the top, with an Incorrect badge. Read the feedback: it explains that a chunk called `question4` was found, but the name must be exactly `question04`.
+3. Decide what you would do. For this walk-through, we'll give the marks.
+4. Tick `wellbeing_test`. The card is highlighted, to remind you that the feedback no longer fits.
+5. Replace the feedback with something like:
+
+   > Your code block was named `question4`, not `question04`, so it was not marked automatically. I checked your code by hand and the t-test matched the solution, so you have full credit. Please keep the block names exactly as they are in the template next time.
+
+6. Click <if>Save Review</if>. We'll come to what that does in a moment.
+:::
+
+::: {.callout-warning}
+## How do you know the renamed code was right?
+
+The card for student 100000004 on the Activity 4 page shows no code, because as far as the pipeline is concerned there was none. To check it, open their file from `submissions/` and read the chunk. For a short answer, comparing it with the solution by eye is enough. For anything longer, the reliable way is to correct the chunk name in a **copy** of their file and re-mark it. Never edit the original submission.
+:::
+
+### Answers that are the same
+
+When several students have written identical code, their cards carry a "Same code as *n* others" badge and a button: <if>Copy this mark and feedback to the *n* identical answers</if>. Mark one, write the feedback once and click the button. It asks you to confirm first.
+
+This is a big time-saver on real cohorts, where thirty students may have typed the same wrong line. It is also the fair thing to do: identical answers get identical marks and identical feedback.
+
+### Reading errors
+
+The <if>Errors Only</if> filter shows the answers whose code stopped with an error. They are worth a look even when the mark is obviously zero, because the error often tells you something that the student needs to hear.
+
+::: {.callout-tip .activity}
+Go back to the **Activity 1** tab and click <if>Errors Only</if>.
+
+* What caused student 100000004's error? `r mcq(c("They misspelled filter()", "They used the wrong dataset", answer = "Curly quotation marks around pass", "They forgot the pipe"))`
+
+The automatic feedback shows them R's error message, which is `unexpected input`. That is accurate and not much help. Add a line to the feedback box that tells them what went wrong and how to avoid it, for example:
+
+> The quotation marks around `pass` are curly quotes, which R can't read. This usually happens when code is pasted from Word or a PDF. Type quotation marks directly in RStudio.
+
+Then click <if>Save Review</if>.
+:::
+
+## Marking plots {#sec-plots-review}
+
+Plot questions look a little different.
+
+![The review page for Activity 6, a plot task.](images/marking/review-plot.png){#fig-review-plot fig-alt="A web page titled Review: Activity 6. The summary bar ends with the words Plot question, manual review required. Below collapsed boxes for Solution Code and Correct Plot is a card for student 100000001 showing their ggplot code and their plot, which has two violin shapes with boxplots inside, one for the app group and one for the control group. Under the plot are the words Select one level and three tick boxes: Full credit (6), which is ticked, Partial credit (3) and No credit (0). Below is an empty feedback box and a button to copy the mark and feedback to 3 identical answers."}
+
+Each card shows the plot that the student's code drew. In place of the criteria there is **"Select one level"**, with the points for each level in brackets. Ticking one level unticks the others.
+
+A plot that was drawn starts at Full credit, and an answer that was blank or gave an error starts at No credit. The summary bar says "manual review required", and it means it: the "Correct" badges on this page mean nothing until you have looked.
+
+The feedback box starts empty, because the pipeline has no opinion about plots. Anything you want the student to know, you type.
+
+::: {.callout-tip .activity}
+Go to the **Activity 6** tab and open <if>Correct Plot</if> to see what the solution drew. The task asked for a plot showing the distribution of wellbeing in each group, with informative axis labels.
+
+Mark all eight plots. Our marks are below, but decide your own first.
+
+`r hide("How we marked them")`
+| Student | What they drew | Level | Why |
+|---|---|---|---|
+| 100000001, 100000002, 100000004, 100000009 | Violin and boxplot by group, labelled | Full | Does everything that was asked |
+| 100000003 | One histogram of everyone's wellbeing | Partial | Shows a distribution, but not for each group, and the axes are not labelled |
+| 100000006, 100000008 | Boxplot by group with default axis labels | Partial | Right plot, no labels |
+| 100000005 | Nothing | None | The chunk was empty |
+
+The four identical violin plots can be done with one click of the copy button. So can the two identical boxplots: mark one as Partial, write the feedback about `labs()`, and copy it to the other.
+
+You may well disagree with us about the histogram. That is what moderation meetings are for.
+`r unhide()`
+
+When you are done, click <if>Save Review</if>.
+:::
+
+::: {.callout-warning}
+## "No plot captured"
+
+A card says this when the student's code ran but drew nothing. The usual reasons are an empty chunk, an error, or a plot that was saved to an object (`p <- ggplot(...)`) and never printed. Look at the code before you decide. A student who built a perfectly good plot and forgot to print it is a different case from one who wrote nothing.
+:::
+
+## Saving your review {#sec-save-review}
+
+<if>Save Review</if> writes your marks and feedback for that question to a small file called `reviewed_question01.json` (with the right question name). Step 5 reads these files, and **it only looks in the `reviews/` folder**.
+
+- **In Chrome and Edge**, a Save As window opens with the file name filled in. The first time, go to your project's `reviews/` folder and save there. The browser remembers the folder, so for every later question you just press Save.
+- **In Firefox and Safari**, the file goes to your Downloads folder. Move it into `reviews/` yourself before you run Step 5.
+
+Don't rename the files. If you save a question twice and end up with `reviewed_question01 (1).json` as well, leave both there. The pipeline reads them all and uses the most recent review of each student.
+
+::: {.callout-important}
+## Save every question, including the ones you didn't change
+
+Step 5 wants a saved review for every question. A page you looked at and agreed with still needs its Save Review click. This is deliberate: the saved file is the record that somebody checked that question.
+:::
+
+### If you close the page by accident
+
+Your work is saved in the browser as you go. If you close the tab, or the browser crashes, open the same page again in the same browser, and a message tells you that your unsaved changes were restored. That is a safety net and nothing more. Only Save Review writes the file that the pipeline reads.
+
+### Sharing the marking
+
+Because each question is its own page and its own saved file, questions can be split between markers. Each marker opens their page, reviews it and sends back the `reviewed_....json` file, and you put them all in `reviews/`.
+
+::: {.callout-tip .activity}
+Review and save the pages you haven't done yet: Activities 2, 3 and 5. You should end up with six `reviewed_....json` files in `reviews/`.
+
+As you go, look at Activity 5. Three students got this multiple-choice question wrong, in three different ways. Use the feedback on each card to work out what each of them did.
+
+`r hide("Answer")`
+- Student 100000003 answered `"2"` in quotes, which is text and not a number. They chose the right option.
+- Student 100000005 answered `4`.
+- Student 100000006 answered `c(2, 4)`. Several values never count.
+
+Would you give student 100000003 the marks? The template said "without quotes", so we would not. But it is your call, and whichever way you go, this is where you make it.
+`r unhide()`
+:::
+
+## Step 5: import your reviews {#sec-step5}
+
+::: {.callout-tip .activity}
+Go back to RStudio and run the Step 5 chunk.
+:::
+
+```text
+Found reviews in: reviewed_question01.json, reviewed_question02.json, ...
+  question01: 8 submissions imported
+  ...
+Moderation log saved to pipeline_data/moderation_log.csv: 5 mark(s) changed by moderation, 5 feedback text(s) edited.
+
+=== Import Summary ===
+Every task has been reviewed for every student.
+```
+
+Your numbers will depend on what you changed. The line to look for is the last one: **every task has been reviewed for every student**. If a question's file is missing, Step 5 tells you which, and Step 6 will refuse to calculate grades from a half-reviewed set of marks. Save the missing page, put the file in `reviews/` and run Step 5 again.
+
+### The moderation log
+
+Step 5 also writes `pipeline_data/moderation_log.csv`, with one row for every student and task:
+
+* `sub_id`: the student's Moodle ID
+* `task`: the task name
+* `auto_credit`: the credit the pipeline gave automatically
+* `moderated_credit`: the credit after your review
+* `mark_changed`: `TRUE` if the two differ
+* `feedback_edited`: `TRUE` if you changed the feedback
+* `reviewed_at`: when the review was saved
+
+(`auto_level` and `moderated_level` are only filled in for plot tasks with more than one partial level.)
+
+Filter it to the rows where `mark_changed` is `TRUE` and you have a complete list of every mark that a person overrode. That is what a second marker or an external examiner will want to see.
+
+::: {.callout-tip .activity}
+Open `pipeline_data/moderation_log.csv` (click it in the <if>Files</if> pane and choose <if>View File</if>, or open it in Excel).
+
+* If you followed our marks for Activities 4 and 6, how many rows have `mark_changed` as `TRUE`? `r fitb(5)`
+
+`r hide("Explain this answer")`
+One for the renamed chunk in Activity 4, and four plots in Activity 6: three that you moved to Partial, and the empty chunk, which had Full credit in the automatic marks and None after review.
+`r unhide()`
+:::
+
+## Changing your mind {#sec-redo-review}
+
+You can come back to a review page whenever you like. Run Step 4 again and the pages are rebuilt **starting from your saved reviews**, so your earlier ticks and feedback are all still there. Change what you need to, save, and run Step 5 again.
+
+Before it rebuilds anything, Step 4 copies your saved reviews into a `backup_...` folder inside `reviews/`. You will probably never need it.
+
+## Checklist {#sec-checklist-review}
+
+- [ ] Every question's page has been opened and looked at.
+- [ ] Every card with an Error badge has been read.
+- [ ] Every "Check these submission files" case from Step 3 has a decision, applied consistently.
+- [ ] Every plot has been looked at and given a level.
+- [ ] Every changed mark has feedback that matches it.
+- [ ] Every question has a saved `reviewed_....json` file in `reviews/`.
+- [ ] Step 5 says that every task has been reviewed for every student.

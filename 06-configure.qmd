@@ -1,0 +1,238 @@
+# Configuring and Checking {#sec-configure}
+
+```{r}
+#| label: setup-configure
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-configure .unnumbered .ilo}
+
+- [ ] Download submissions and the grading worksheet from Moodle in the form the pipeline expects
+- [ ] Put every input file in the right folder
+- [ ] Edit Step 0 for a new assessment
+- [ ] Use Step 2b to find mismatches between your files before any marking happens
+
+This chapter starts the marking part of the book. The submissions are in, and you have a copy of the template (or the worked example) open as an RStudio project.
+
+## Get the files from Moodle {#sec-moodle-in}
+
+You need two things from the Moodle assignment: the submissions and a blank grading worksheet. Both come from the assignment's submissions page. The exact menu names move around between Moodle versions, so look for these options.
+
+**The submissions.** Choose the option to download all submissions, with **"Download submissions in folders"** ticked. You get a zip file containing one folder per student:
+
+```text
+Participant_100000001_assignsubmission_file/
+  sleep_portfolio.Rmd
+Participant_100000002_assignsubmission_file/
+  sleep_portfolio.Rmd
+```
+
+Unzip it and move the student folders into `submissions/`. Don't rename them and don't tidy them up: the number in each folder name is the only link between a mark and a student.
+
+**The grading worksheet.** Choose the option to download the grading worksheet. Save it in `grading/` as `grading-worksheet.csv`. Leave it exactly as it is. Step 9 fills it in.
+
+::: {.callout-warning}
+## If you can't find these options
+
+The grading worksheet, and uploading feedback files in a zip later on, both depend on the assignment's **Feedback types** settings. "Offline grading worksheet" and "Feedback files" need to be ticked. Set these when you create the assignment, and if you didn't, you can tick them afterwards.
+
+The folder names above are what Moodle produces when anonymous submissions are switched on. If your folders are named differently, check with whoever looks after Moodle for your course before you start.
+:::
+
+## Put everything in place {#sec-inputs}
+
+| What | Where | Notes |
+|---|---|---|
+| Solution, marking code, student template | `assessment/` | From @sec-files and @sec-assess-code |
+| `task-points.csv` | `assessment/` | One row per task (@sec-points) |
+| Data files | `data/` | The same files students were given, and nothing else |
+| Student folders | `submissions/` | Straight from Moodle |
+| `grading-worksheet.csv` | `grading/` | Straight from Moodle |
+| `scheduleA.csv` | `grading/` | Already there. Check it matches your maximum score (@sec-schedule) |
+
+::: {.callout-caution}
+## Nothing but data in `data/`
+
+Never put the solution, or any other `.Rmd`, `.qmd` or `.html` file, in `data/`. The contents of that folder can be copied into every student's folder, and a stray solution file there could be marked in place of a student's work. Step 3 stops if it finds one.
+:::
+
+## Step 0: the settings {#sec-step0}
+
+Step 0 is the only part of the pipeline you edit. Every line you need to look at is marked `>>> EDIT` in the comments, and each has an example next to it.
+
+::: {.callout-tip .activity}
+Open `assessr_pipeline.qmd` in your `assessr_example` project and find **Step 0**. As you read about each setting below, find it in the chunk and see what it is set to for the Sleep Study Portfolio.
+:::
+
+### Settings to check for every assessment
+
+**The assessment name** appears on the review pages, the summary and every feedback report.
+
+```r
+ASSESSMENT_NAME <- "Sleep Study Portfolio"
+```
+
+**The task names** must be the chunk names used in your three files, in the order you want them reported. If you used the `question01` pattern, you only need to change the number of tasks:
+
+```r
+TASK_NAMES <- paste0("question", sprintf("%02d", 1:6))
+```
+
+That line makes `question01`, `question02` and so on up to `question06`. If your chunks have other names, list them:
+
+```r
+TASK_NAMES <- c("q1_import", "q2_clean", "q3_plot")
+```
+
+**The plot tasks** are the ones you will mark by hand by choosing a level (@sec-plots-assess).
+
+```r
+PLOT_TASKS <- c("question06")
+```
+
+If there are none, leave it as `character(0)`.
+
+**The pass grade** is the lowest passing grade. The summary report lists everyone below it. At Glasgow that is `"D3"` for undergraduate courses and `"C3"` for postgraduate taught courses.
+
+```r
+PASS_GRADE <- "D3"
+```
+
+**The data folder setting** has to match how the student template reads the data.
+
+```r
+DATA_SUBDIR <- "data"   # the template has read_csv("data/sleep_study.csv")
+DATA_SUBDIR <- ""       # the template has read_csv("sleep_study.csv")
+```
+
+**The three file names** must be the names of the files you put in `assessment/`.
+
+```r
+SOLUTION_FILE    <- file.path(ASSESSMENT_DIR, "solution.Rmd")
+ASSESS_CODE_FILE <- file.path(ASSESSMENT_DIR, "assess_code.Rmd")
+STUDENT_TEMPLATE <- file.path(ASSESSMENT_DIR, "student_template.Rmd")
+```
+
+You can either rename your files to match these or change the names here. If your solution is called `RM2 ANOVA solution.Rmd`, write `file.path(ASSESSMENT_DIR, "RM2 ANOVA solution.Rmd")`.
+
+### Settings for the feedback reports
+
+Two settings change what students see in their feedback. They never change a mark, and you can come back to them just before Step 8.
+
+**Class statistics.** With `SHOW_COHORT_STATS <- TRUE`, each report has a "How the class did" box with the class mean, the median and a chart of the grade distribution, and each question shows the percentage of the class who got it fully correct.
+
+```r
+SHOW_COHORT_STATS <- TRUE
+```
+
+::: {.callout-warning}
+## Turn class statistics off for a small class
+
+In a small class, a grade distribution can let students work out each other's marks. If there are only one or two bars on the chart, everyone knows who is in them. Set `SHOW_COHORT_STATS <- FALSE` for small classes and for any run that covers only a handful of students.
+:::
+
+**The theme.** `FEEDBACK_THEME` is `"psyteachr"` by default, which gives the reports psyTeachR colours and the rainbow stripe. `"standard"` gives a plain navy design. Open the files in the `examples/` folder to see both.
+
+### Settings you can usually leave alone
+
+- `COPY_DATA <- "auto"` decides whether the data files are copied into each student's folder. Leave it on `"auto"` (@sec-data-marking).
+- `TASK_TIME_LIMIT <- 60` is the number of seconds one task of one student's code may run before it is stopped. It exists to catch endless loops. Raise it only if your solution itself takes a long time.
+- `RERUN_ALL <- FALSE` and `FEEDBACK_ONLY_IDS <- NULL` are for re-runs and late submissions (@sec-late).
+
+@sec-settings lists every setting in one place.
+
+### Run it
+
+When you run the Step 0 chunk, it prints what it understood.
+
+```text
+Points loaded from assessment/task-points.csv
+Assessment: Sleep Study Portfolio
+Tasks: 6
+Max score: 22
+Plot tasks: question06
+
+Scorecard:
+  question01: Full = 4, Partial = 2, None = 0
+  question02: Full = 2, Partial = 1, None = 0
+  question03: Full = 4, Partial = 2, None = 0
+  question04: Full = 4, Partial = 2, None = 0
+  question05: Full = 2, Partial = 1, None = 0
+  question06: Full = 6, Partial = 3, None = 0
+```
+
+Read it. This scorecard is what every student will be marked with, so check the number of tasks, the maximum score and the points against your marking scheme.
+
+Step 0 stops with a message if `task-points.csv` has a task missing, a blank cell, or points in the wrong order (partial worth more than full, say).
+
+::: {.callout-important}
+## Re-run Step 0 whenever you change it
+
+Editing the chunk does nothing until you run it. If you change a setting and the pipeline carries on as if you hadn't, this is almost always why.
+:::
+
+## Steps 1 and 2: load the functions {#sec-step12}
+
+Steps 1 and 2 define the comparison functions and the code that reads and runs submissions. Run each chunk. They print nothing, which is what success looks like.
+
+## Step 2b: check that the files line up {#sec-step2b}
+
+Step 2b reads your solution, marking code and student template and checks that they agree with each other and with Step 0. It marks nothing, takes a second and saves you from most of the mistakes that would otherwise show up as a column of zeros.
+
+```text
+Validating chunk names across files...
+  Solution file: all 6 expected chunks found.
+  Assess code file: all 6 expected chunks found.
+  Student template: all 6 expected chunks found.
+
+All validation checks passed.
+```
+
+It checks that:
+
+- every name in `TASK_NAMES` is a chunk in all three files;
+- everything in `PLOT_TASKS` is a real task;
+- each plot task's criteria end in a level, with exactly one complete level and one none level;
+- no task is written like a plot task but missing from `PLOT_TASKS`;
+- there is a row of points for every task;
+- the data paths in your files match `DATA_SUBDIR`.
+
+When something is wrong, it says what and where. Let's break it on purpose, because recognising these messages is most of the skill.
+
+::: {.callout-tip .activity}
+1. In Step 0, change the task names line so that it makes seven tasks, not six: `1:7` where it says `1:6`.
+2. Run Step 0. What happens?
+3. Change it back to `1:6` and run Step 0 again.
+
+`r hide("What you should see")`
+Step 0 itself stops, because `task-points.csv` has no row for `question07`. You never get as far as Step 2b. The pipeline is built so that a mismatch is caught at the earliest step that can see it.
+`r unhide()`
+:::
+
+::: {.callout-tip .activity}
+1. In Step 0, change the plot tasks line to `PLOT_TASKS <- character(0)`, as if you had forgotten that Activity 6 is a plot.
+2. Run Step 0 and then Step 2b. Read the message.
+3. Put `PLOT_TASKS <- c("question06")` back, and run Step 0 and Step 2b again until all checks pass.
+
+`r hide("What you should see")`
+Step 2b stops and tells you that `question06` has both a full and a none criterion but is not listed in `PLOT_TASKS`.
+
+This check matters. Outside `PLOT_TASKS`, a task gets full credit only when **every** criterion is met. A plot only ever has one level ticked, so every student would have met "some but not all" and been given Partial, whatever the marker chose.
+`r unhide()`
+:::
+
+::: {.callout-warning}
+## Fix the files, not the check
+
+When Step 2b complains, the fix is always in your three assessment files or in Step 0. A chunk called `Question01` in one file and `question01` in another is a real problem that would lose marks. After any fix, run Step 0 and Step 2b again.
+:::
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+* Your student template reads the data with `read_csv("scores.csv")`. What should `DATA_SUBDIR` be? `r mcq(c('"data"', answer = '""', '"scores.csv"', "It doesn't matter"))`
+* You edit `PASS_GRADE` in Step 0 and go straight to Step 6. The summary still uses the old pass grade. Why? `r mcq(c("Step 6 ignores PASS_GRADE", answer = "You didn't re-run the Step 0 chunk", "You need to restart R"))`
+:::

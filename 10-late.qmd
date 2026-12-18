@@ -1,0 +1,172 @@
+# Late Submissions and Re-runs {#sec-late}
+
+```{r}
+#| label: setup-late
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-late .unnumbered .ilo}
+
+- [ ] Add a late or extension submission without re-marking anyone else
+- [ ] Send feedback to named students only
+- [ ] Re-mark after changing the marking code or the solution, and keep the reviews you want to keep
+- [ ] Say what is safe to re-run and what needs care
+
+Marking is rarely one clean pass. Someone has an extension, someone submits the right file a week later, and you find a mistake in your marking code after reviewing three questions. The pipeline expects all of this. The rule that makes it work is that **the same folder is used throughout**: you never make a second copy of the pipeline for the stragglers.
+
+## Adding a late submission {#sec-add-late}
+
+In the worked example, student 100000007 uploaded only their knitted HTML file. Suppose they have now sent the right file, and your course has agreed to accept it.
+
+::: {.callout-tip .activity}
+You are going to add their submission. To stand in for their file, we'll use a copy of another student's.
+
+1. In `submissions/`, copy `sleep_portfolio.Rmd` from the folder of student 100000001 into the folder of student 100000007. In real life you would download their new submission from Moodle and put their folder in `submissions/`.
+2. Run Steps 0, 1 and 2, then run **Step 3**.
+:::
+
+Step 3 notices that one submission is new and marks only that one.
+
+```text
+=== Step 3c: Assessing 1 new and 0 previously failed submission(s) ===
+  (8 already-assessed submissions kept)
+  New: 100000007
+[1/1] ID 100000007 ok (1s)
+```
+
+::: {.callout-tip .activity}
+3. Run **Step 4**. It reports that each page now has 9 submissions, 1 of them not yet reviewed.
+4. Open `reviews/review_question01.html` and click <if>Not Yet Reviewed</if>. Only the new student's card is shown, with a "Not yet reviewed" badge. All of your earlier marks and feedback for everyone else are still there.
+5. Review the new student on each of the six pages, clicking <if>Save Review</if> on each one. Save into `reviews/` as before. Saving over the old file and saving a second copy are both fine.
+6. Run **Step 5** and **Step 6**.
+:::
+
+Everyone's grades are recalculated in Step 6, but from the same marks as before, so nobody else's grade changes.
+
+::: {.callout-warning}
+## You have to save every page again
+
+The new student appears on every question's page, so every page needs its Save Review click, even though you are only looking at one card on each. If you miss one, Step 5 warns you:
+
+```text
+WARNING: not yet reviewed (Step 6 will stop until these are saved):
+  question03: 1 student(s)
+```
+:::
+
+### Feedback for the new student only
+
+You don't want to upload everyone's feedback to Moodle a second time. `FEEDBACK_ONLY_IDS` limits Step 8 to the students you name.
+
+::: {.callout-tip .activity}
+7. In Step 0, find `FEEDBACK_ONLY_IDS` and change it to:
+
+   ```r
+   FEEDBACK_ONLY_IDS <- c(100000007)
+   ```
+
+8. Run **Step 0** again, then run **Step 8**.
+9. Look in `grading/`. There is a new zip called `feedback_upload_selected_` followed by the date and time. It contains one report.
+10. Set `FEEDBACK_ONLY_IDS <- NULL` again and run Step 0, so that you don't trip over it next time.
+11. Run **Step 9** to fill in the worksheet again.
+:::
+
+The class statistics on the new student's report still describe the whole class, not only the students in this run.
+
+For the grade, either upload the new completed worksheet or, for one student, type the grade into Moodle by hand. That is often quicker and it is easier to be sure what changed.
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+* Three extension submissions arrive on different days. How many copies of the pipeline folder do you need? `r fitb(1)`
+* After adding a late submission and running Step 3, which students are marked? `r mcq(c("Everyone, from scratch", answer = "Only the new submission, and any that failed before", "Nobody, until RERUN_ALL is set to TRUE"))`
+:::
+
+## A replaced submission {#sec-replaced}
+
+Sometimes a student's file is replaced, not added: they submitted the wrong assignment and are allowed to swap it. Put the new file in their folder in place of the old one, so that the folder still holds only one code file.
+
+Step 3 won't mark them again by itself, because as far as it knows they have been done. You need a full re-mark, which is the next section. When you get to the review pages afterwards, that student's cards will be "Not yet reviewed" on every question where their code is different: a saved review only applies to the code it was made for, so a review of the old file is never attached to new work.
+
+## Re-marking everyone {#sec-rerun}
+
+You need to mark everyone again when something changes that affects every student:
+
+- you changed the **marking code**, for example to fix a tolerance or add feedback;
+- you changed the **solution**;
+- you changed the **data files**;
+- you updated the pipeline itself part-way through.
+
+Changing the **points** in `task-points.csv` is not on this list. Points are applied in Step 6, so run Step 0 again and then Step 6, 8 and 9.
+
+To re-mark:
+
+1. Make your change and save the file.
+2. In Step 0, set `RERUN_ALL <- TRUE`. Run Step 0, Steps 1 and 2, and Step 2b.
+3. Run Step 3. It says `RERUN_ALL = TRUE (re-marking every submission)`.
+4. Set `RERUN_ALL <- FALSE` and run Step 0 again, so that the next run doesn't start from scratch by surprise.
+5. Deal with your saved reviews, as described below.
+6. Run Step 4, review what needs reviewing, and run Steps 5 and 6.
+
+If you skip from Step 3 to Step 6, the pipeline stops you: it knows that the imported reviews belong to the old results, and tells you to run Steps 4 and 5 first.
+
+### What happens to the reviews you already saved
+
+This is the part to think about before you re-mark.
+
+**A saved review always wins over the automatic mark.** When Step 4 rebuilds the pages, any answer that already has a saved review starts from that review, with the ticks and the feedback you saved. This is what protects your moderation when you add a late submission. It also means that if you have already saved a review for a question, **changing the marking code for that question appears to do nothing**: the page shows your saved marks and your saved feedback, not the new automatic ones.
+
+So, for each question whose marking you changed:
+
+- **If you have not saved a review for it yet**, there is nothing to do. The page shows the new automatic marks.
+- **If you have saved a review and want the new automatic marks**, move that question's saved files out of `reviews/` before you run Step 4. Move `reviewed_question02.json`, and any copies such as `reviewed_question02 (1).json`, to a folder outside the project. The page then starts from the new automatic marks, with every card "Not yet reviewed", and you review that question again.
+- **If you have saved a review and want to keep your decisions**, leave the files where they are. The marks stay as you saved them.
+
+Questions you did not change can keep their saved reviews either way.
+
+::: {.callout-tip .activity}
+In @sec-feedback-assess you wrote an `if` block that adds feedback to `question02` when `n_excluded` is wrong. Put it to use.
+
+1. Add the block to the `question02` chunk in `assessment/assess_code.Rmd`, if you haven't already, and save the file.
+2. Follow steps 2 to 4 above to re-mark everyone.
+3. Run Step 4 and open the Activity 2 page. Find student 100000003, whose answer was wrong. Is your new feedback line there?
+4. Now move `reviewed_question02.json` out of `reviews/`, run Step 4 again, and reload the page.
+
+`r hide("What you should see")`
+At step 3, the new line is **not** there. You saved a review of Activity 2 in @sec-review, and the saved feedback wins.
+
+After step 4, every card on the page is "Not yet reviewed", and student 100000003's feedback ends with your new line. Review the page, save it and run Step 5.
+`r unhide()`
+:::
+
+::: {.callout-important}
+## If feedback has already gone out
+
+Re-marking after students have seen their grades is a different kind of decision from fixing something mid-marking. A corrected mark that goes down needs handling according to your school's policy, not just a re-run. Talk to your course lead first.
+:::
+
+## What is safe to re-run {#sec-safe}
+
+| Step | Safe to re-run? | What to know |
+|---|---|---|
+| 0, 1, 2, 2b | Always | They only load settings and functions and check files |
+| 3 | Yes | With `RERUN_ALL <- FALSE` it only marks new and failed submissions |
+| 4 | Yes | Pages start from your saved reviews, which are backed up first |
+| 5 | Yes | It reads whatever is in `reviews/` at that moment |
+| 6 | Yes | Run it again after any change to reviews or points |
+| 7 | Yes | Render it after Step 6 |
+| 8 | Yes | Reports are overwritten. Check `FEEDBACK_ONLY_IDS` first |
+| 9 | Yes | The completed worksheet is overwritten |
+
+The steps downstream of a change don't update themselves. If you change a review, run Steps 5, 6, 8 and 9 again. Steps 8 and 9 check that they agree with Step 6 and stop if the marks have moved since, so you can't upload a feedback report that disagrees with the grade.
+
+### Starting again from nothing
+
+To wipe the slate and mark as if for the first time, delete the contents of `pipeline_data/` (keep the `README.md`). To discard your reviews as well, move the `reviewed_....json` files out of `reviews/`. Your inputs, in `assessment/`, `data/`, `submissions/` and `grading/`, are never deleted by the pipeline, and you should never need to delete them either.
+
+## At the end {#sec-archive}
+
+When the marks are confirmed, the folder is the record of how they were arrived at: the submissions, the marking code, your saved reviews, the moderation log, the grades and the feedback. Keep the whole thing, somewhere access-controlled, for as long as your school's retention policy says, and then delete it. If you used OneDrive, check that it has finished syncing before you close the lid.

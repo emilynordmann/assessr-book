@@ -1,0 +1,126 @@
+# Marking Functions {#sec-functions}
+
+```{r}
+#| label: setup-functions
+#| include: false
+# only needed for webexercises
+```
+
+This chapter lists every function you can use in the marking code (@sec-assess-code). They are defined in Step 1 of the pipeline, so there is nothing to install or load.
+
+## How to read this chapter {#sec-functions-how}
+
+In every function:
+
+- the **first argument** is the name of the student's object, in quotes;
+- `._as` is the solution, and is always written exactly like that;
+- by default the student's object is compared with the solution object **of the same name**. To compare with a differently named solution object, use the `soltbl`, `solvar` or `solvec` argument;
+- `add = FALSE` stops the function writing feedback. It never changes the result.
+
+"Decides the mark" tells you which part of the result counts as the criterion when you write it to `._ar$...`.
+
+## Tables {#sec-functions-tables}
+
+| Function | `TRUE` when | Options |
+|---|---|---|
+| `tbls_identical("tbl", ._as)` | The tables have the same column names and the same values. Row and column order are ignored | `ignore.case = TRUE` ignores capitals in column names. `factor_as_character = FALSE` requires factor columns to be factors with the same levels |
+| `tbl_same_dims("tbl", ._as)` | Same number of rows and columns | |
+| `tbl_same_nrows("tbl", ._as)` | Same number of rows | |
+| `tbl_same_colnames("tbl", ._as)` | Same column names, in any order | |
+| `tbl_has_cols("tbl", c("a", "b"))` | The student's table has at least these columns. Note that there is no `._as` | |
+| `tbl_cols_equal("tbl", "col", ._as)` | One column has the same values as in the solution, in any order | `ignore_order = FALSE` requires the same row order. `solcol = "other"` compares with a differently named solution column |
+
+All of these return a single `TRUE` or `FALSE`. All of them are `FALSE`, with feedback, if the object does not exist or is not a table.
+
+`tbls_identical()` compares numbers to about eight significant figures. `tbl_cols_equal()` checks the type of the column as well as its values, so numbers stored as text do not match.
+
+## Numbers and other values {#sec-functions-values}
+
+| Function | Checks | Returns | Decides the mark |
+|---|---|---|---|
+| `num_vals_close("x", ._as, tolerance = 0.002)` | A single number is within `tolerance` of the solution (absolute difference) | `is_single_val`, `vals_match` | `vals_match` |
+| `vec_vals_close("x", ._as, tolerance = 0.002)` | Every number in a vector is within `tolerance`, and the vector is the right length | `lengths_match`, `vals_match` | `vals_match` |
+| `chr_vecs_equal("x", ._as)` | A text vector has the same values in the same order | `lengths_match`, `vals_match` | `vals_match` |
+| `lgl_vecs_equal("x", ._as)` | A vector of `TRUE` and `FALSE` values matches | `lengths_match`, `vals_match` | `vals_match` |
+
+Options:
+
+- `num_vals_close()` takes `ignore.case = TRUE`, which finds the student's object even if its name has different capitals (`N_Excluded` for `n_excluded`).
+- `chr_vecs_equal()` takes `ignore_order = TRUE`.
+
+These functions return more than one named result. In an `if`, pick out the one you want:
+
+```r
+if (!._ar$answer_q5[["vals_match"]]) {
+  add_feedback("* ...")
+}
+```
+
+`num_vals_close()` has some rules of its own.
+
+- Text (`"8"`), `NA`, `NaN` and infinite values never match.
+- Several values (`c(8, 12)`) never match, even if one of them is right.
+- If the student saved a one-row table where a number was asked for, the value counts only if it is unambiguous: it is the table's only numeric column, or it is in a column with the same name as the object. The feedback tells them a single value was expected.
+
+## Test results and other objects {#sec-functions-objects}
+
+| Function | Checks | Decides the mark |
+|---|---|---|
+| `ttest_identical("x", ._as, tolerance = 1e-4)` | A `t.test()` result has the same *t*, degrees of freedom, *p* and estimates as the solution. Also works for other tests saved in the same kind of object, such as `cor.test()` | `vals_match` |
+| `objs_identical("x", ._as)` | Two objects have the same class and are exactly identical | The single `TRUE` or `FALSE` |
+
+`ttest_identical()` returns `exists`, `is_htest` and `vals_match`.
+
+## The student's code {#sec-functions-code}
+
+| Function | `TRUE` when |
+|---|---|
+| `code_includes("summarise", ._ac)` | The student's code calls that function. Comments are ignored |
+| `def_by_code("x", ._ac)` | The student's code calculates `x`. It is `FALSE` if the right-hand side starts with a number, as in `x <- 8` |
+
+## Functions written by students {#sec-functions-fun}
+
+For tasks that ask students to write a function.
+
+| Function | What it does |
+|---|---|
+| `fun_exists("my_fn")` | `TRUE` if the student defined a function with that name |
+| `fun_try("my_fn", 1, 2)` | Calls the student's function with the arguments you give. Returns a list with `error` (`TRUE` if it failed) and `result` |
+
+`fun_try()` does not return `TRUE` or `FALSE`, so use its result in a check of your own:
+
+```r
+._ar$fn_exists <- fun_exists("add_two")
+
+attempt <- fun_try("add_two", 5)
+._ar$fn_works <- !attempt$error && isTRUE(attempt$result == 7)
+```
+
+## Feedback {#sec-functions-feedback}
+
+| Function | What it does |
+|---|---|
+| `add_feedback("* text")` | Adds a line to the student's feedback for this task. Several pieces of text are joined together |
+
+## Objects the pipeline gives you {#sec-functions-objects-given}
+
+| Object | Contents |
+|---|---|
+| `._ar` | The results list. Each different name you write to is one criterion |
+| `._as` | The solution's objects at the end of this task |
+| `._ac` | The student's code for this task, as text |
+| `._err` | `TRUE` if the student's code for this task gave an error |
+
+## What counts as a met criterion {#sec-functions-met}
+
+Whatever you write to `._ar$name` is turned into met or not met.
+
+| You write | Met when |
+|---|---|
+| A single `TRUE` or `FALSE` | It is `TRUE` |
+| A named result containing `vals_match` | `vals_match` is `TRUE` |
+| Any other set of several `TRUE`/`FALSE` values | The **last** one is `TRUE` |
+| `NA` | Never |
+| Anything else, such as text | Never |
+
+So you can write your own checks with ordinary R, as long as each one ends up as a single `TRUE` or `FALSE`. If the marking code writes nothing to `._ar` for a task, every student gets no credit for it.

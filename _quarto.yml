@@ -1,0 +1,78 @@
+lang: en
+project:
+  type: book
+  output-dir: docs
+  resources: downloads
+
+execute:
+  freeze: auto
+
+language:
+  section-title-appendices: "Reference"
+
+book:
+  title: "Marking with assessR"
+  subtitle: "Writing and marking auto-assessed R assignments"
+  author: "Emily Nordmann"
+  page-navigation: true
+  search: true
+  repo-url: https://github.com/emilynordmann/assessr-book/
+  repo-branch: main
+  repo-actions: [issue, source]
+  sharing: [linkedin]
+  page-footer:
+    left: "CC-BY-SA 2026, psyTeachR"
+  chapters:
+  - index.qmd
+  - part: "Getting started"
+    chapters:
+    - 01-how.qmd
+    - 02-setup.qmd
+  - part: "Writing assessments"
+    chapters:
+    - 03-files.qmd
+    - 04-assess-code.qmd
+    - 05-fair.qmd
+  - part: "Marking"
+    chapters:
+    - 06-configure.qmd
+    - 07-marking.qmd
+    - 08-review.qmd
+    - 09-grades.qmd
+    - 10-late.qmd
+  - license.qmd
+  appendices:
+  - app-functions.qmd
+  - app-settings.qmd
+  - app-troubleshooting.qmd
+
+bibliography:
+  - include/book.bib
+  - include/packages.bib
+csl: include/apa.csl
+
+format:
+  html:
+    theme:
+      light:
+      - flatly
+      - include/light.scss
+      dark:
+      - darkly
+      - include/dark.scss
+    css:
+    - include/psyteachr.css
+    - include/webex.css
+    - include/style.css
+    df-print: kable
+    toc-depth: 4
+    toc-expand: 2
+    html-table-processing: none
+    code-link: true
+    code-line-numbers: true
+    code-annotations: below
+    code-copy: hover
+    highlight-style: a11y
+    include-after-body:
+    - include/webex.js
+    - include/script.js

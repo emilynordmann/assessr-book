@@ -1,0 +1,168 @@
+# How assessR Works {#sec-how}
+
+```{r}
+#| label: setup-how
+#| include: false
+# only needed for glossary() and webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-how .unnumbered .ilo}
+
+- [ ] Describe what assessR does to a student's file
+- [ ] Name the files that define an assessment
+- [ ] Explain why each task starts from the solution's objects
+- [ ] List the nine steps of the pipeline and say which ones need you
+
+## What problem does it solve? {#sec-why-how}
+
+Marking sixty coding assignments by hand means opening sixty files, running sixty lots of code and checking the same table sixty times. Most of that work is identical for every student, and it is exactly the kind of work that people get wrong when they are tired.
+
+assessR does the identical part. For each task it:
+
+1. runs **your solution** to make the right answer;
+2. runs **the student's code** for that task;
+3. runs a few lines of **marking code** that compare the two and record `TRUE` or `FALSE`;
+4. writes down some feedback as it goes.
+
+Then it hands over to you. You get one review page per question showing every student's code, the automatic mark and the feedback, and you can change any of it. Plots are never marked automatically: you look at each one and choose a level. When you are happy, the pipeline adds up the points, turns them into grades, writes a feedback report for each student and fills in the Moodle grading worksheet.
+
+So assessR is a marking assistant, not a marker. It is good at "is this table the same as that table?" and no good at all at "is this a sensible plot?", and the pipeline is built around that split.
+
+::: {.callout-note collapse="true"}
+## Is this the assessR package?
+
+No, although it grew out of it. The original assessR was an R package written in the School of Psychology & Neuroscience at Glasgow. This version does the same job with no package to install: everything lives in one Quarto file, `assessr_pipeline.qmd`, that you run chunk by chunk. If you used the package, the function names in the marking code will look familiar.
+:::
+
+## The files that define an assessment {#sec-files-how}
+
+An assessment is three R Markdown (or Quarto) files and a small spreadsheet. You will write them in @sec-files and @sec-assess-code.
+
+| File | What it is | Who sees it |
+|---|---|---|
+| Student template | The blank assignment, with one named code `r glossary("chunk", def = "A section of code in an R Markdown or Quarto document, fenced by three backticks.")` per task | Students |
+| Solution | The same file with the correct code in each chunk | You (and students, in their feedback) |
+| Marking code | One chunk per task that compares the student's objects with the solution's. The pipeline calls this the **assess code** | You |
+| `task-points.csv` | The points for each task | You |
+
+What ties them together is the **chunk name**. If the first task's chunk is called `question01` in the template, it must be `question01` in the solution and in the marking code. The pipeline finds a student's answer by looking for a chunk with exactly that name.
+
+Here is the first task from the worked example in all three files. The template:
+
+````
+```{{r question01}}
+dat_clean <- NULL
+```
+````
+
+The solution:
+
+````
+```{{r question01}}
+dat_clean <- dat |>
+  filter(attention == "pass") |>
+  select(id, group, pet, sleep_hours, wellbeing)
+```
+````
+
+And the marking code:
+
+````
+```{{r question01}}
+._ar$clean_rows <- tbl_same_nrows("dat_clean", ._as, add = FALSE)
+._ar$clean_table <- tbls_identical("dat_clean", ._as)
+```
+````
+
+Don't worry about `._ar` and `._as` yet. For now, read the last line as "is the student's `dat_clean` identical to the solution's `dat_clean`?".
+
+## How a task is marked {#sec-task-how}
+
+This section matters more than any other in the book, because nearly every surprise people have with assessR comes from it.
+
+Before any student is marked, the pipeline runs your solution from top to bottom and takes a snapshot of every object that exists **just before** each task and **just after** it. Together these snapshots are called the `r glossary("key", def = "The set of solution objects the pipeline builds by running your solution file. Every student is marked against the same key.")`.
+
+Then, for each student and each task:
+
+1. The pipeline starts from the snapshot taken just before that task **in the solution**.
+2. It runs the student's chunk for that task on top of it.
+3. It runs your marking code, which compares the student's objects with the snapshot taken just after that task in the solution.
+
+Look at step 1 again. The student's `question03` does not start from whatever the student did in `question01` and `question02`. It starts from what **the solution** had made by then.
+
+This has three consequences, and you will meet all of them in the worked example.
+
+- **Mistakes don't carry forward.** A student who gets Activity 1 wrong can still get full marks for Activity 3, because their Activity 3 code runs on the solution's `dat_clean`, not their own broken one. Each task is marked on its own merits.
+- **Only the graded chunks of a student's file are run.** Their setup chunk is never run, and neither is any extra chunk they added. If they loaded a package or made a helper object somewhere else in the file, it isn't there when their answer runs.
+- **Object names are part of the answer.** A student who calls their table `clean` when the question asked for `dat_clean` has, as far as the marking code can tell, not made `dat_clean` at all.
+
+::: {.callout-warning}
+## The student's own data is never read
+
+Because setup chunks are not run, a student's `read_csv()` line never runs either. Their graded code uses the data your solution read in. This is usually what you want, since nobody loses marks for a wrong file path, but it also means that the pipeline can't tell you whether a student's file would knit.
+:::
+
+::: {.callout-tip .activity}
+### Test your understanding
+
+In the worked example, Activity 1 asks students to make `dat_clean`, and Activity 3 asks them to summarise `dat_clean` by group.
+
+* A student forgets to remove the participants who failed the attention check in Activity 1, but their Activity 3 code is the same as the solution's. What do they get for Activity 3? `r mcq(c("No credit, because their summary is based on the wrong data", answer = "Full credit, because Activity 3 starts from the solution's dat_clean", "Partial credit, because half the answer is right"))`
+
+* A student writes `library(lubridate)` in their setup chunk and uses `ymd()` in a graded chunk. The solution's setup chunk only loads the tidyverse. What happens? `r mcq(c("It works, because the student's setup chunk is run first", answer = "The graded chunk gives an error, because the student's setup chunk is never run", "The pipeline installs and loads the package for them"))`
+
+`r hide("Explain these answers")`
+Every graded task starts from the solution's objects, so an earlier mistake doesn't follow the student around. The price is that nothing outside the graded chunks is run. This is why @sec-fair tells you to load every package students might need in the solution's setup chunk.
+`r unhide()`
+:::
+
+## Full, partial and no credit {#sec-credit-how}
+
+Each line of marking code that writes to `._ar$something` is one **criterion**, and each criterion is either met or not. A task's credit comes from counting them.
+
+| Criteria met | Credit |
+|---|---|
+| All of them | Full |
+| Some but not all | Partial |
+| None | None |
+
+A task with a single criterion can therefore only ever be Full or None. If you want partial credit to be possible, the task needs at least two criteria. In the example above, `question01` has two: one checks the number of rows and the other checks the whole table. A student who filtered correctly but kept an extra column meets the first and not the second, and gets Partial.
+
+How many points Full, Partial and None are worth is set per task in `task-points.csv`.
+
+Plot tasks work differently. You choose the level yourself on the review page, and we'll come to that in @sec-plots-assess.
+
+## The nine steps {#sec-steps-how}
+
+The pipeline file is divided into numbered steps. You run them in order, one chunk at a time.
+
+| Step | What it does | What you do |
+|---|---|---|
+| 0 | Configuration | Edit the settings for this assessment, then run |
+| 1, 2 | Load the pipeline's functions | Run |
+| 2b | Check that your files line up | Run, and fix anything it reports |
+| 3 | Mark every submission | Run, then read the summary |
+| 4 | Build the review pages | Run, then **review every question in your browser** |
+| 5 | Import your reviews | Run |
+| 6 | Calculate grades | Run |
+| 7 | Cohort summary report | Render and read it |
+| 8 | Feedback reports | Run, then check one or two |
+| 9 | Fill in the Moodle worksheet | Run, then upload |
+
+Most of your time goes on Step 0 (once per assessment) and Step 4 (the review). Everything else is pressing the green arrow and reading what it says.
+
+::: {.callout-caution}
+## Never Render the pipeline or use Run All
+
+The pipeline has to stop between Steps 4 and 5 so that you can review the marks. Run All would sail straight past, and Render would run the whole thing, marking included. The first chunk in the file stops a render, but nothing can stop Run All, so don't press it.
+:::
+
+## Glossary {#sec-glossary-how}
+
+```{r}
+#| label: glossary-how
+#| echo: false
+glossary_table()
+```

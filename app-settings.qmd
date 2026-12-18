@@ -1,0 +1,88 @@
+# Settings and Files {#sec-settings}
+
+This chapter lists every setting in Step 0 of the pipeline and every file the pipeline reads or writes. Remember to run the Step 0 chunk again after changing any setting.
+
+## Settings to check for every assessment {#sec-settings-every}
+
+| Setting | What it is | Example |
+|---|---|---|
+| `ASSESSMENT_NAME` | The name shown on review pages and reports | `"Sleep Study Portfolio"` |
+| `TASK_NAMES` | The chunk names of the tasks, in reporting order | `paste0("question", sprintf("%02d", 1:6))` |
+| `PLOT_TASKS` | The tasks marked by hand by choosing a level | `c("question06")`, or `character(0)` for none |
+| `PASS_GRADE` | The lowest passing grade, used by the summary report | `"D3"` (undergraduate), `"C3"` (postgraduate taught) |
+| `DATA_SUBDIR` | Where the student template reads data from | `"data"` for `read_csv("data/file.csv")`, `""` for `read_csv("file.csv")` |
+| `SOLUTION_FILE` | The solution's file name | `file.path(ASSESSMENT_DIR, "solution.Rmd")` |
+| `ASSESS_CODE_FILE` | The marking code's file name | `file.path(ASSESSMENT_DIR, "assess_code.Rmd")` |
+| `STUDENT_TEMPLATE` | The student template's file name | `file.path(ASSESSMENT_DIR, "student_template.Rmd")` |
+
+## Feedback report settings {#sec-settings-feedback}
+
+These change what the feedback reports show. They never change marks or grades.
+
+| Setting | What it does | Values |
+|---|---|---|
+| `SHOW_COHORT_STATS` | Shows the "How the class did" box: mean, median, number of students and grade distribution | `TRUE` or `FALSE`. Use `FALSE` for a small class |
+| `SHOW_QUESTION_PCT` | Shows "Class: X% fully correct" on questions. Follows `SHOW_COHORT_STATS` unless you change it | `TRUE`, `FALSE`, or a list of task names such as `c("question01", "question04")` |
+| `FEEDBACK_THEME` | The look of the reports | `"psyteachr"` (the default) or `"standard"` |
+
+## Run options {#sec-settings-run}
+
+Change these between runs, and change them back afterwards.
+
+| Setting | What it does | Normal value |
+|---|---|---|
+| `RERUN_ALL` | `TRUE` makes Step 3 mark every submission from scratch (@sec-rerun) | `FALSE` |
+| `FEEDBACK_ONLY_IDS` | Limits Step 8 to the Moodle IDs you list (@sec-add-late) | `NULL` |
+| `COPY_DATA` | Whether Step 3 copies the data files into each submission folder (@sec-data-marking) | `"auto"` |
+| `TASK_TIME_LIMIT` | Seconds that one task of one student's code may run before it is stopped | `60` |
+
+## Settings you should not need {#sec-settings-rare}
+
+Step 0 also sets the folder names (`ASSESSMENT_DIR`, `GRADING_DIR`, `PIPELINE_DIR`, `FEEDBACK_DIR`, `REVIEW_DIR`) and the names of the files the pipeline writes. Leave these alone. The folder names `submissions` and `data` are fixed and can't be changed.
+
+## Points {#sec-settings-points}
+
+Points are set in `assessment/task-points.csv`, not in Step 0 (@sec-points).
+
+| Column | Needed? | What it is |
+|---|---|---|
+| `task` | Yes | The task name, matching `TASK_NAMES` |
+| `full_points` | Yes | Points for full credit |
+| `partial_points` | No | Points for partial credit. If the column is missing, it is one less than full |
+| `none_points` | No | Points for no credit. If the column is missing, it is 0 |
+| `label` | No | The name students see, such as "Activity 1" |
+| `partial2_points`, `partial3_points`, ... | No | Points for extra partial levels on plot tasks |
+
+Points must be in the order full ≥ partial ≥ none. The maximum score is the sum of `full_points`, and `grading/scheduleA.csv` must run from 0 to that number.
+
+## What you provide {#sec-settings-inputs}
+
+| File | Folder |
+|---|---|
+| Solution, marking code, student template (`.Rmd` or `.qmd`) | `assessment/` |
+| `task-points.csv` | `assessment/` |
+| The data files students were given | `data/` |
+| One `Participant_<id>_assignsubmission_file` folder per student | `submissions/` |
+| `scheduleA.csv` (shipped; edit if not out of 22) | `grading/` |
+| `grading-worksheet.csv` (blank, from Moodle) | `grading/` |
+| `reviewed_<task>.json` (saved from the review pages) | `reviews/` |
+
+## What the pipeline writes {#sec-settings-outputs}
+
+| File | Folder | Written by | What it is |
+|---|---|---|---|
+| `assessment_results.rds` | `pipeline_data/` | Step 3 | Every automatic mark, with feedback and code |
+| `assessment_review.csv` | `pipeline_data/` | Step 3 | The same, as a spreadsheet |
+| `plot_data.rds` | `pipeline_data/` | Step 3 | The students' plots |
+| `no_code_submissions.csv` | `pipeline_data/` | Step 3 | Students who submitted no `.Rmd` or `.qmd` |
+| `marking_times.csv` | `pipeline_data/` | Step 3 | Seconds taken by each task |
+| `review_<task>.html` | `reviews/` | Step 4 | The review pages |
+| `backup_<time>/` | `reviews/` | Step 4 | Copies of your saved reviews |
+| `marked.rds`, `marked_by_task.rds` | `pipeline_data/` | Step 5 | The reviewed marks |
+| `moderation_log.csv` | `pipeline_data/` | Step 5 | Automatic and reviewed credit, side by side |
+| `all_grades_forUpload.csv` | `grading/` | Step 6 | Score and grade for each student |
+| `task_credit_detail.csv` | `pipeline_data/` | Step 6 | Credit and points for each student and task |
+| `summary_report.html` | `grading/` | Step 7 | The cohort summary |
+| `feedback_report.html` | `feedback_reports/<student folder>/` | Step 8 | One report per student |
+| `feedback_upload.zip` | `grading/` | Step 8 | The reports, packaged for Moodle |
+| `grading-worksheet-completed.csv` | `grading/` | Step 9 | The worksheet with grades filled in |

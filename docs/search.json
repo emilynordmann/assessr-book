@@ -1,0 +1,1317 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Marking with assessR",
+    "section": "",
+    "text": "Overview\nThis book teaches you how to use assessR, a marking pipeline for R Markdown and Quarto coding assignments. assessR runs each student’s code, compares what they made with what your solution made, and gives you review pages, grades and a feedback report for every student. You stay in charge of the marks: the pipeline does the repetitive part and shows you its working so you can check and change it.\nThe book is written for teaching staff and graduate teaching assistants who set or mark coding assignments in R. You need to be comfortable writing R at the level you teach it, and you need to know how to run a code chunk in RStudio. You do not need to know anything about how the pipeline works inside.\nBy the end of this book, you will be able to:",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#structure-of-the-book",
+    "href": "index.html#structure-of-the-book",
+    "title": "Marking with assessR",
+    "section": "Structure of the book",
+    "text": "Structure of the book\nThe book has three parts.\n\n\nGetting started (1  How assessR Works and 2  Getting Set Up) explains what the pipeline does and gets a worked example running on your computer.\n\nWriting assessments (3  The Assessment Files to 5  Questions That Mark Fairly) covers the files you write before students ever see the assignment. Read this part when you are designing an assessment.\n\nMarking (6  Configuring and Checking to 10  Late Submissions and Re-runs) walks through the pipeline step by step. Read this part when the submissions are in. If a colleague wrote the assessment and you are only marking it, you can start here.\n\nThe reference chapters at the end list every comparison function and every setting, and what to do when something goes wrong.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#the-worked-example",
+    "href": "index.html#the-worked-example",
+    "title": "Marking with assessR",
+    "section": "The worked example",
+    "text": "The worked example\nEvery chapter uses the same small assessment, the Sleep Study Portfolio. It has six activities worth 22 points and comes with nine invented student submissions, each of which goes wrong in a way we have seen real submissions go wrong. All of the data and all of the students are made up.\nYou will download it in 2  Getting Set Up. We strongly recommend that you run it as you read. The pipeline is much easier to understand once you have watched it mark something.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "index.html#how-to-use-this-book",
+    "href": "index.html#how-to-use-this-book",
+    "title": "Marking with assessR",
+    "section": "How to use this book",
+    "text": "How to use this book\nassessR is like any other bit of R: you learn it by using it, and you will make mistakes while you do. That is fine, and the pipeline is built for it. It stops with a message when your files don’t line up, it saves the marking after every student, and it keeps a backup of your reviews. Very little that you do in the worked example can’t be undone by deleting the folder and unzipping it again, so change things and see what happens.\nThroughout the book, boxes like this one ask you to do something:\n\n\n\n\n\n\nTip\n\n\n\nRead the three parts listed above and decide where you need to start.",
+    "crumbs": [
+      "Overview"
+    ]
+  },
+  {
+    "objectID": "01-how.html",
+    "href": "01-how.html",
+    "title": "1  How assessR Works",
+    "section": "",
+    "text": "Intended Learning Outcomes",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-ilo-how",
+    "href": "01-how.html#sec-ilo-how",
+    "title": "1  How assessR Works",
+    "section": "",
+    "text": "Describe what assessR does to a student’s file\nName the files that define an assessment\nExplain why each task starts from the solution’s objects\nList the nine steps of the pipeline and say which ones need you",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-why-how",
+    "href": "01-how.html#sec-why-how",
+    "title": "1  How assessR Works",
+    "section": "\n1.1 What problem does it solve?",
+    "text": "1.1 What problem does it solve?\nMarking sixty coding assignments by hand means opening sixty files, running sixty lots of code and checking the same table sixty times. Most of that work is identical for every student, and it is exactly the kind of work that people get wrong when they are tired.\nassessR does the identical part. For each task it:\n\nruns your solution to make the right answer;\nruns the student’s code for that task;\nruns a few lines of marking code that compare the two and record TRUE or FALSE;\nwrites down some feedback as it goes.\n\nThen it hands over to you. You get one review page per question showing every student’s code, the automatic mark and the feedback, and you can change any of it. Plots are never marked automatically: you look at each one and choose a level. When you are happy, the pipeline adds up the points, turns them into grades, writes a feedback report for each student and fills in the Moodle grading worksheet.\nSo assessR is a marking assistant, not a marker. It is good at “is this table the same as that table?” and no good at all at “is this a sensible plot?”, and the pipeline is built around that split.\n\n\n\n\n\n\nNoteIs this the assessR package?\n\n\n\n\n\nNo, although it grew out of it. The original assessR was an R package written in the School of Psychology & Neuroscience at Glasgow. This version does the same job with no package to install: everything lives in one Quarto file, assessr_pipeline.qmd, that you run chunk by chunk. If you used the package, the function names in the marking code will look familiar.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-files-how",
+    "href": "01-how.html#sec-files-how",
+    "title": "1  How assessR Works",
+    "section": "\n1.2 The files that define an assessment",
+    "text": "1.2 The files that define an assessment\nAn assessment is three R Markdown (or Quarto) files and a small spreadsheet. You will write them in Chapter 3 and Chapter 4.\n\n\n\n\n\n\n\nFile\nWhat it is\nWho sees it\n\n\n\nStudent template\nThe blank assignment, with one named code chunk per task\nStudents\n\n\nSolution\nThe same file with the correct code in each chunk\nYou (and students, in their feedback)\n\n\nMarking code\nOne chunk per task that compares the student’s objects with the solution’s. The pipeline calls this the assess code\n\nYou\n\n\ntask-points.csv\nThe points for each task\nYou\n\n\n\nWhat ties them together is the chunk name. If the first task’s chunk is called question01 in the template, it must be question01 in the solution and in the marking code. The pipeline finds a student’s answer by looking for a chunk with exactly that name.\nHere is the first task from the worked example in all three files. The template:\n```{r question01}\ndat_clean &lt;- NULL\n```\nThe solution:\n```{r question01}\ndat_clean &lt;- dat |&gt;\n  filter(attention == \"pass\") |&gt;\n  select(id, group, pet, sleep_hours, wellbeing)\n```\nAnd the marking code:\n```{r question01}\n._ar$clean_rows &lt;- tbl_same_nrows(\"dat_clean\", ._as, add = FALSE)\n._ar$clean_table &lt;- tbls_identical(\"dat_clean\", ._as)\n```\nDon’t worry about ._ar and ._as yet. For now, read the last line as “is the student’s dat_clean identical to the solution’s dat_clean?”.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-task-how",
+    "href": "01-how.html#sec-task-how",
+    "title": "1  How assessR Works",
+    "section": "\n1.3 How a task is marked",
+    "text": "1.3 How a task is marked\nThis section matters more than any other in the book, because nearly every surprise people have with assessR comes from it.\nBefore any student is marked, the pipeline runs your solution from top to bottom and takes a snapshot of every object that exists just before each task and just after it. Together these snapshots are called the key.\nThen, for each student and each task:\n\nThe pipeline starts from the snapshot taken just before that task in the solution.\nIt runs the student’s chunk for that task on top of it.\nIt runs your marking code, which compares the student’s objects with the snapshot taken just after that task in the solution.\n\nLook at step 1 again. The student’s question03 does not start from whatever the student did in question01 and question02. It starts from what the solution had made by then.\nThis has three consequences, and you will meet all of them in the worked example.\n\n\nMistakes don’t carry forward. A student who gets Activity 1 wrong can still get full marks for Activity 3, because their Activity 3 code runs on the solution’s dat_clean, not their own broken one. Each task is marked on its own merits.\n\nOnly the graded chunks of a student’s file are run. Their setup chunk is never run, and neither is any extra chunk they added. If they loaded a package or made a helper object somewhere else in the file, it isn’t there when their answer runs.\n\nObject names are part of the answer. A student who calls their table clean when the question asked for dat_clean has, as far as the marking code can tell, not made dat_clean at all.\n\n\n\n\n\n\n\nWarningThe student’s own data is never read\n\n\n\nBecause setup chunks are not run, a student’s read_csv() line never runs either. Their graded code uses the data your solution read in. This is usually what you want, since nobody loses marks for a wrong file path, but it also means that the pipeline can’t tell you whether a student’s file would knit.\n\n\n\n\n\n\n\n\nTipTest your understanding\n\n\n\nIn the worked example, Activity 1 asks students to make dat_clean, and Activity 3 asks them to summarise dat_clean by group.\n\nA student forgets to remove the participants who failed the attention check in Activity 1, but their Activity 3 code is the same as the solution’s. What do they get for Activity 3? \nNo credit, because their summary is based on the wrong data\nFull credit, because Activity 3 starts from the solution’s dat_clean\nPartial credit, because half the answer is right\nA student writes library(lubridate) in their setup chunk and uses ymd() in a graded chunk. The solution’s setup chunk only loads the tidyverse. What happens? \nIt works, because the student’s setup chunk is run first\nThe graded chunk gives an error, because the student’s setup chunk is never run\nThe pipeline installs and loads the package for them\n\n\n\nExplain these answers\n\nEvery graded task starts from the solution’s objects, so an earlier mistake doesn’t follow the student around. The price is that nothing outside the graded chunks is run. This is why Chapter 5 tells you to load every package students might need in the solution’s setup chunk.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-credit-how",
+    "href": "01-how.html#sec-credit-how",
+    "title": "1  How assessR Works",
+    "section": "\n1.4 Full, partial and no credit",
+    "text": "1.4 Full, partial and no credit\nEach line of marking code that writes to ._ar$something is one criterion, and each criterion is either met or not. A task’s credit comes from counting them.\n\n\nCriteria met\nCredit\n\n\n\nAll of them\nFull\n\n\nSome but not all\nPartial\n\n\nNone\nNone\n\n\n\nA task with a single criterion can therefore only ever be Full or None. If you want partial credit to be possible, the task needs at least two criteria. In the example above, question01 has two: one checks the number of rows and the other checks the whole table. A student who filtered correctly but kept an extra column meets the first and not the second, and gets Partial.\nHow many points Full, Partial and None are worth is set per task in task-points.csv.\nPlot tasks work differently. You choose the level yourself on the review page, and we’ll come to that in Section 4.7.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-steps-how",
+    "href": "01-how.html#sec-steps-how",
+    "title": "1  How assessR Works",
+    "section": "\n1.5 The nine steps",
+    "text": "1.5 The nine steps\nThe pipeline file is divided into numbered steps. You run them in order, one chunk at a time.\n\n\n\n\n\n\n\nStep\nWhat it does\nWhat you do\n\n\n\n0\nConfiguration\nEdit the settings for this assessment, then run\n\n\n1, 2\nLoad the pipeline’s functions\nRun\n\n\n2b\nCheck that your files line up\nRun, and fix anything it reports\n\n\n3\nMark every submission\nRun, then read the summary\n\n\n4\nBuild the review pages\nRun, then review every question in your browser\n\n\n\n5\nImport your reviews\nRun\n\n\n6\nCalculate grades\nRun\n\n\n7\nCohort summary report\nRender and read it\n\n\n8\nFeedback reports\nRun, then check one or two\n\n\n9\nFill in the Moodle worksheet\nRun, then upload\n\n\n\nMost of your time goes on Step 0 (once per assessment) and Step 4 (the review). Everything else is pressing the green arrow and reading what it says.\n\n\n\n\n\n\nCautionNever Render the pipeline or use Run All\n\n\n\nThe pipeline has to stop between Steps 4 and 5 so that you can review the marks. Run All would sail straight past, and Render would run the whole thing, marking included. The first chunk in the file stops a render, but nothing can stop Run All, so don’t press it.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "01-how.html#sec-glossary-how",
+    "href": "01-how.html#sec-glossary-how",
+    "title": "1  How assessR Works",
+    "section": "\n1.6 Glossary",
+    "text": "1.6 Glossary\n\n\n\n\nterm\ndefinition\n\n\n\nchunk\nA section of code in an R Markdown or Quarto document, fenced by three backticks.\n\n\nkey\nThe set of solution objects the pipeline builds by running your solution file. Every student is marked against the same key.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>How assessR Works</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html",
+    "href": "02-setup.html",
+    "title": "2  Getting Set Up",
+    "section": "",
+    "text": "Intended Learning Outcomes",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html#sec-ilo-setup",
+    "href": "02-setup.html#sec-ilo-setup",
+    "title": "2  Getting Set Up",
+    "section": "",
+    "text": "Check that your computer has what the pipeline needs\nDownload and open the worked example\nFind your way around an assessR folder\nRun the first steps of the pipeline",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html#sec-requirements",
+    "href": "02-setup.html#sec-requirements",
+    "title": "2  Getting Set Up",
+    "section": "\n2.1 What you need",
+    "text": "2.1 What you need\nNot much. If your computer can knit the assignments you set, it can almost certainly mark them.\n\n\nR and RStudio. Any recent version.\n\nThree packages for the pipeline: base64enc, jsonlite and knitr.\n\nWhatever packages your assignment uses. Student code runs on your computer, so if the assignment uses the tidyverse, you need it installed. The cohort summary report in Step 7 uses the tidyverse as well.\n\nA zip program, for packaging the feedback in Step 8. On Windows, installing Rtools gives you one. Macs already have one.\n\nChrome or Edge, ideally. The review pages work in any browser, but saving your reviews takes one click fewer in these two.\n\n\n\n\n\n\n\nTip\n\n\n\nInstall any of the packages you are missing.\n\ninstall.packages(c(\"base64enc\", \"jsonlite\", \"knitr\", \"tidyverse\"))",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html#sec-download",
+    "href": "02-setup.html#sec-download",
+    "title": "2  Getting Set Up",
+    "section": "\n2.2 Download the worked example",
+    "text": "2.2 Download the worked example\nThere are two downloads for this book.\n\n\nassessr_example.zip is the Sleep Study Portfolio: the pipeline with all of the assessment files, the data, nine invented submissions and a blank grading worksheet already in place.\n\nassessr_template.zip is the blank template. This is what you copy when you start a real assessment.\n\n\n\n\n\n\n\nTip\n\n\n\n\nDownload assessr_example.zip and unzip it.\nMove the assessr_example folder somewhere sensible. See the warning below about where.\nOpen RStudio and choose File &gt; New Project… &gt; Existing Directory, then pick the assessr_example folder. Working in a project means the pipeline can find its folders.\nIn the Files pane, open assessr_pipeline.qmd.\n\n\n\n\n\n\n\n\n\nWarningSynced folders\n\n\n\nIf the folder is in OneDrive, every file the pipeline writes is uploaded. That is fine for a small class, but it can slow things down, and files that are being synced are sometimes locked just when R wants to write to them. If a step fails with a “cannot open file” or “permission denied” message about a file in pipeline_data/, pause syncing and run the step again.\nWherever you keep it, remember that a real marking folder holds student work and marks. Keep it somewhere that only the marking team can reach.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html#sec-tour",
+    "href": "02-setup.html#sec-tour",
+    "title": "2  Getting Set Up",
+    "section": "\n2.3 A tour of the folder",
+    "text": "2.3 A tour of the folder\nEvery assessR folder has the same shape.\nassessr_example/\n  assessr_pipeline.qmd     the pipeline: open this and run it top to bottom\n  assessment/              the solution, marking code, student template and points\n  data/                    the data files students were given\n  submissions/             one folder per student, as downloaded from Moodle\n  grading/                 the grade table, the Moodle worksheet, grades and zips\n  reviews/                 the review pages and your saved reviews\n  feedback_reports/        one feedback report per student\n  pipeline_data/           working files you don't normally need to open\n  examples/                what the feedback reports look like\nYou put things in to four of these folders and the pipeline writes things out to the rest.\n\n\n\n\n\n\n\nFolder\nYou provide\nThe pipeline writes\n\n\n\nassessment/\nThe three assessment files and task-points.csv\n\nNothing\n\n\ndata/\nThe data files, exactly as students got them\nNothing\n\n\nsubmissions/\nThe folders downloaded from Moodle\nNothing, usually (see Section 7.4)\n\n\ngrading/\n\nscheduleA.csv and the blank grading-worksheet.csv\n\nGrades, the summary report, the feedback zips and the completed worksheet\n\n\nreviews/\nYour saved reviews (from the browser)\nThe review pages\n\n\nfeedback_reports/\nNothing\nThe feedback reports\n\n\npipeline_data/\nNothing\nMarking results, the moderation log and other working files\n\n\n\nEach folder has a README.md that says what belongs there. They are worth a read the first time.\n\n\n\n\n\n\nTip\n\n\n\nLook inside submissions/. Each student has a folder called something like Participant_100000001_assignsubmission_file. This is how Moodle names them when you download all submissions with the “in folders” option ticked.\n\nThe number in the folder name is the student’s .\n\nThe pipeline uses that number to match grades back to students, so never rename these folders.\nNow open three or four of the students’ files. Can you spot what each one got wrong? One student’s folder has no .Rmd file at all.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html#sec-first-steps",
+    "href": "02-setup.html#sec-first-steps",
+    "title": "2  Getting Set Up",
+    "section": "\n2.4 Run the first steps",
+    "text": "2.4 Run the first steps\nYou are going to run the example as far as the automatic marking. Don’t worry about understanding the output yet; Chapter 6 and Chapter 7 go through it line by line.\n\n\n\n\n\n\nTip\n\n\n\n\nIn assessr_pipeline.qmd, scroll to Step 0: Assessment configuration. The settings are already filled in for the example. Click the green arrow at the top right of the chunk to run it.\nCheck the console. You should see the assessment name, six tasks and a maximum score of 22.\nRun the chunks for Step 1, Step 2 and Step 2b in order. Step 2b should finish with All validation checks passed.\n\nRun the chunk for Step 3. It prints a line for each student as it goes.\n\n\n\nWhen Step 3 finishes, you should see this summary:\n=== Summary ===\nTotal task assessments: 48\nUnique submissions assessed: 8\n  question01: 5/8 correct (62%)\n  question02: 7/8 correct (88%)\n  question03: 6/8 correct (75%)\n  question04: 6/8 correct (75%)\n  question05: 5/8 correct (62%)\n  question06: marked by hand on its review page (7/8 ran without an error)\nEight submissions were marked, because the ninth student uploaded only a knitted HTML file. Step 3 told you that too, further up.\n\n\n\n\n\n\nWarning“could not find function” or “object not found”\n\n\n\nThe steps build on each other. Step 3 uses functions made in Steps 1 and 2 and settings made in Step 0. If you restart R, or come back the next day, run Steps 0, 1 and 2 again before anything else. They take a second or two and they never change any marks.\n\n\n\n\n\n\n\n\nTipTest your understanding\n\n\n\n\nYou close RStudio after Step 3 and come back tomorrow to make the review pages (Step 4). What do you run first? \nJust Step 4\nStep 3 again, then Step 4\nSteps 0, 1 and 2, then Step 4\nEverything from the top with Run All\n\n\n\n\nExplain this answer\n\nSteps 0 to 2 only load settings and functions, so they are quick and safe to re-run. You don’t need to run Step 3 again: its results were saved to pipeline_data/. (If you did run it, it would notice that everyone has already been marked and skip them.)",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "02-setup.html#sec-own",
+    "href": "02-setup.html#sec-own",
+    "title": "2  Getting Set Up",
+    "section": "\n2.5 Starting your own assessment",
+    "text": "2.5 Starting your own assessment\nWhen you are ready to use assessR for real, the routine is:\n\nUnzip assessr_template.zip and rename the folder for your assessment, for example RM1 Portfolio 2026-27.\nMake it an RStudio project, as you did above.\nAdd your files (Chapter 3 and Chapter 4).\nEdit Step 0 (Chapter 6).\n\nUse a fresh copy of the template for every assessment. The pipeline’s working files belong to one set of submissions, and sharing a folder between two assessments ends in tears.",
+    "crumbs": [
+      "Getting started",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Getting Set Up</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html",
+    "href": "03-files.html",
+    "title": "3  The Assessment Files",
+    "section": "",
+    "text": "Intended Learning Outcomes\nThis chapter covers three of the four things in the assessment/ folder: the solution, the student template and the points. The marking code gets Chapter 4 to itself.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-ilo-files",
+    "href": "03-files.html#sec-ilo-files",
+    "title": "3  The Assessment Files",
+    "section": "",
+    "text": "Write a solution file with one named chunk per task\nTurn a solution into a student template\nComplete task-points.csv so the points match your marking scheme\nCheck that the grade table matches your maximum score",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-setup-files",
+    "href": "03-files.html#sec-setup-files",
+    "title": "3  The Assessment Files",
+    "section": "Set-up",
+    "text": "Set-up\n\n\n\n\n\n\nTip\n\n\n\n\nOpen your assessr_example project from Chapter 2.\nFrom the assessment/ folder, open solution.Rmd and student_template.Rmd side by side.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-solution",
+    "href": "03-files.html#sec-solution",
+    "title": "3  The Assessment Files",
+    "section": "\n3.1 Start with the solution",
+    "text": "3.1 Start with the solution\nWrite the solution first. It is the assignment, the answer key and the thing every student is compared with, so it is worth getting right before you write anything else.\nA solution file is an ordinary R Markdown or Quarto file with:\n\na setup chunk that loads packages and reads the data;\nyour instructions to students, as normal text;\n\none named chunk per task, containing the correct code.\n\nHere is the start of the worked example’s solution.\n```{r setup, message=FALSE, warning=FALSE}\nlibrary(tidyverse)\n\ndat &lt;- read_csv(\"data/sleep_study.csv\")\n```\n\n## Activity 1\n\nCreate an object called `dat_clean` that contains only the participants who\npassed the attention check. Keep only the columns `id`, `group`, `pet`,\n`sleep_hours` and `wellbeing`, in that order.\n\n```{r question01}\ndat_clean &lt;- dat |&gt;\n  filter(attention == \"pass\") |&gt;\n  select(id, group, pet, sleep_hours, wellbeing)\n```\nThe data are invented. sleep_study.csv describes 120 participants in a made-up study of a sleep app:\n\n\nid: participant ID\n\ngroup: whether they used the app or were in the control group\n\npet: whether they have a cat, a dog or none\n\n\nsleep_hours: average hours of sleep per night\n\nwellbeing: score on a wellbeing questionnaire\n\nattention: whether they pass or fail the attention check\n\n\n3.1.1 Naming the chunks\nThe chunk names are how the pipeline finds each task, so choose a pattern and stick to it. The template’s default is question01, question02 and so on, and unless you have a reason to do something else, use that. With these names you only have to tell the pipeline how many tasks there are.\nYou can give a chunk its name in either of the usual ways.\n```{r question01}\n```\n\n```{r}\n#| label: question01\n```\nChunk options after the name are fine, so {r question06, echo=FALSE} works. Chunks that aren’t tasks, such as setup, can be called anything.\n\n\n\n\n\n\nWarningTwo zeros or none\n\n\n\nquestion1 and question01 are different names. Use two digits from the start, so that question10 sorts after question09, and never mix the two styles within a file.\n\n\n\n3.1.2 What each task should make\nThe marking code can only check things that exist after the student’s chunk has run. So nearly every task should end with the student saving something under a name you chose:\n\na table (dat_clean, group_summary);\na single number (n_excluded);\nthe result of a test (wellbeing_test);\nthe number of a multiple-choice option (answer_q5).\n\nThe exception is a plot. A plot task just draws the plot, and you mark it by eye.\n\n\n\n\n\n\nTip\n\n\n\nRead through all six tasks in solution.Rmd. For each one, write down the name of the object the student has to create.\n\n\nCheck your answers\n\n\n\ndat_clean, a table\n\nn_excluded, a single number\n\ngroup_summary, a table\n\nwellbeing_test, the result of t.test()\n\n\nanswer_q5, the number of a multiple-choice option\nNothing: Activity 6 is a plot\n\n\n\n\n\n3.1.3 The setup chunk does a lot of work\nRemember from Section 1.3 that a student’s own setup chunk is never run. Whatever is in your setup chunk is what every student’s code gets. So the solution’s setup chunk should:\n\nload every package a reasonable answer might use, not only the ones your own answer uses;\nread the data, using the same path the template uses.\n\n\n\n\n\n\n\nImportantCheck that the solution runs from a clean session\n\n\n\nRestart R and knit the solution before you do anything else with it. If it only runs because of something left over in your environment, the pipeline will stop at Step 3 with Solution code failed.\nTo knit it, the data has to be where the solution looks for it. The example reads data/sleep_study.csv, so knit a copy of the solution that sits next to the data/ folder, not the one inside assessment/.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-template",
+    "href": "03-files.html#sec-template",
+    "title": "3  The Assessment Files",
+    "section": "\n3.2 Make the student template",
+    "text": "3.2 Make the student template\nThe template is the solution with the answers taken out. The safest way to make it is to save a copy of the solution and delete the code from each task chunk, because then the chunk names can’t drift apart.\nWhat you leave in each chunk is up to you. We like to leave the object name with NULL, because it tells students exactly what to call their answer:\n```{r question01}\ndat_clean &lt;- NULL\n```\nThree more things belong in every template.\nTell students what not to touch. The example starts with:\n\nDo not change the names of the code chunks or the names of the objects you are asked to create. Do not delete any of the backticks.\n\nIt feels heavy-handed. It also prevents the three most common reasons for a zero that the student didn’t deserve (see Section 7.3).\nGive exact names in every instruction. “Save the result as group_summary” can be marked automatically. “Summarise wellbeing by group” can’t, because you have no idea what the student will call it.\nUse the same data path as the solution. If the solution reads data/sleep_study.csv, so should the template.\n\n\n\n\n\n\nTip\n\n\n\nCompare student_template.Rmd with solution.Rmd.\n\nHow many chunks have the same name in both files? \n\nTrue or false: the template’s setup chunk is different from the solution’s. \nTRUE\nFALSE\n\n\n\n\n\n\n\n\n\n\nNoteDo students need to knit their file?\n\n\n\n\n\nThat is up to you. The pipeline marks the .Rmd or .qmd file, not the knitted output, so it doesn’t need the HTML. Many courses still ask students to check that their file knits, because it is a good habit and it catches missing backticks. Just make sure they know to upload the .Rmd or .qmd. In the example, one student uploaded only the HTML and could not be marked.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-points",
+    "href": "03-files.html#sec-points",
+    "title": "3  The Assessment Files",
+    "section": "\n3.3 Set the points",
+    "text": "3.3 Set the points\nPoints live in assessment/task-points.csv, so that you never have to edit them in code. There is one row per task.\ntask,full_points,partial_points,none_points,label\nquestion01,4,2,0,Activity 1\nquestion02,2,1,0,Activity 2\nquestion03,4,2,0,Activity 3\nquestion04,4,2,0,Activity 4\nquestion05,2,1,0,Activity 5\nquestion06,6,3,0,Activity 6\n\n\ntask: the chunk name.\n\nfull_points: points for full credit.\n\npartial_points: points for partial credit. This is only used if the task can get partial credit, which means it has more than one criterion or it is a plot. For a single-criterion task such as question02, the number is ignored.\n\nnone_points: points for no credit. Leave it at 0.\n\nlabel: what students see in their feedback, such as “Activity 1”. If you leave it blank, students see the chunk name.\n\nYou can open and edit the file in Excel, as long as you save it as a CSV. Half points such as 1.5 are allowed.\nThe maximum score is the sum of the full_points column. In the example that is 4 + 2 + 4 + 4 + 2 + 6 = 22.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-schedule",
+    "href": "03-files.html#sec-schedule",
+    "title": "3  The Assessment Files",
+    "section": "\n3.4 Check the grade table",
+    "text": "3.4 Check the grade table\nStep 6 turns each student’s points into a grade using grading/scheduleA.csv. The file that ships with the template is the University of Glasgow’s 22-point Schedule A: 22 points is an A1, 21 is an A2, and so on down to 0, which is an H.\nThe table has to run from 0 to your maximum score. The example adds up to 22, so the shipped table fits and there is nothing to change.\nIf your assessment is out of anything else, you have two choices.\n\n\nChange the points so that they add up to 22. This is usually the easier option.\n\nEdit scheduleA.csv so that the Points column runs from 0 to your maximum and each row has the grade you want for that score. This is a marking-scheme decision, so agree it with your course lead.\n\n\n\n\n\n\n\nWarningThe blank template doesn’t add up\n\n\n\nThe blank template ships with ten tasks at 2 points each, which is 20, and a grade table out of 22. This is deliberate: Step 6 refuses to run until the two agree, so you can’t forget to check. If you see grading/scheduleA.csv goes up to 22 points, but this assessment is out of 20, this is why.\n\n\n\n\n\n\n\n\nTipTest your understanding\n\n\n\nYou are setting an assessment with 8 tasks. Seven are worth 2 points each and the last one, a plot, is worth 6.\n\nWhat is the maximum score? \n\nWill the shipped scheduleA.csv work without changes? \nYes\nNo\n\n\n\n\nExplain these answers\n\n7 × 2 + 6 = 20, and the shipped table runs to 22. A student with full marks would be given the grade for 20 points on a 22-point scale, an A3, without any error at all. That is exactly the silent mistake Step 6 is there to stop. You could make the plot worth 8 points, or edit the grade table.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "03-files.html#sec-checklist-files",
+    "href": "03-files.html#sec-checklist-files",
+    "title": "3  The Assessment Files",
+    "section": "\n3.5 Checklist",
+    "text": "3.5 Checklist\nBefore you move on to the marking code:\n\nThe solution knits from a clean R session.\nEvery task has its own chunk, named in the same pattern.\nEvery task except plots saves an object with a name given in the instructions.\nThe solution’s setup chunk loads every package students might use.\nThe template was made from the solution, and has the same chunk names and the same data path.\nThe template tells students not to change chunk names, object names or backticks.\ntask-points.csv has a row for every task.\nThe grade table runs from 0 to the sum of full_points.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>The Assessment Files</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html",
+    "href": "04-assess-code.html",
+    "title": "4  Writing the Marking Code",
+    "section": "",
+    "text": "Intended Learning Outcomes",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-ilo-assess-code",
+    "href": "04-assess-code.html#sec-ilo-assess-code",
+    "title": "4  Writing the Marking Code",
+    "section": "",
+    "text": "Explain what ._ar, ._as, ._ac and ._err are\nChoose a comparison function for a table, a number, a test result and a multiple-choice answer\nWrite a task with more than one criterion so that partial credit is possible\nAdd your own feedback for a wrong answer\nSet up a plot task for marking by hand",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-functions-assess-code",
+    "href": "04-assess-code.html#sec-functions-assess-code",
+    "title": "4  Writing the Marking Code",
+    "section": "Functions used",
+    "text": "Functions used\nThese functions are defined by the pipeline itself (in Step 1), so there is nothing to load. Appendix A lists all of them.\n\ntables: tbls_identical(), tbl_same_dims(), tbl_same_nrows(), tbl_same_colnames(), tbl_has_cols(), tbl_cols_equal()\n\nvalues: num_vals_close(), vec_vals_close(), chr_vecs_equal(), lgl_vecs_equal()\n\nother objects: ttest_identical(), objs_identical()\n\nfeedback: add_feedback()",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-setup-assess-code",
+    "href": "04-assess-code.html#sec-setup-assess-code",
+    "title": "4  Writing the Marking Code",
+    "section": "Set-up",
+    "text": "Set-up\n\n\n\n\n\n\nTip\n\n\n\n\nOpen your assessr_example project.\nFrom the assessment/ folder, open assess_code.Rmd. Keep solution.Rmd open next to it.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-anatomy-assess",
+    "href": "04-assess-code.html#sec-anatomy-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.1 What marking code looks like",
+    "text": "4.1 What marking code looks like\nThe marking code file (the pipeline calls it the assess code) has one chunk per task, with the same chunk names as the solution. Each chunk is usually one to three lines long. Here is the whole of the chunk for Activity 2:\n```{r question02}\n._ar$n_excluded &lt;- num_vals_close(\"n_excluded\", ._as, tolerance = 0.1)\n```\nRead it from right to left: “is the student’s n_excluded close to the solution’s n_excluded? Record the answer as a criterion called n_excluded.”\nThose odd names starting with a dot and an underscore are four objects that the pipeline creates for you, fresh for every student and every task.\n\n\n\n\n\n\n\nObject\nWhat it is\nWhat you do with it\n\n\n\n._ar\nThe assessment results: an empty list\nWrite one TRUE or FALSE to it for each criterion\n\n\n._as\nThe assessment solution: everything the solution had made by the end of this task\nPass it to the comparison functions\n\n\n._ac\nThe assessment code: the student’s code for this task, as text\nSearch it, if you care how they got the answer\n\n\n._err\n\nTRUE if the student’s code gave an error\nUse it in your own checks\n\n\n\nYour marking code runs in the same place as the student’s code has just run, so the student’s objects are simply there. That is why the comparison functions only need the object’s name in quotes: \"n_excluded\" means “the student’s object called n_excluded”, and by default it is compared with the object of the same name in ._as.\n\n\n\n\n\n\nWarningQuotes around the object name\n\n\n\nThe name goes in quotes. num_vals_close(n_excluded, ._as) without them passes the student’s value where a name is expected, and the marking code fails for every student. If a student never made the object, it fails in a different way. Either way, Step 3 warns you with Assessment code failed for ..., and the review page for that answer says “Marking code failed for this answer”.\n\n\n\n4.1.1 Naming your criteria\nWhatever comes after ._ar$ is the criterion’s name. You choose it. It appears next to a tick box on the review page, so make it something a co-marker will understand: clean_table is better than c1.\nEach different name is one criterion. If you write to the same name twice, the second result replaces the first and you still have one criterion.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-tables-assess",
+    "href": "04-assess-code.html#sec-tables-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.2 Checking a table",
+    "text": "4.2 Checking a table\nMost data-skills tasks end in a table, and tbls_identical() is the function you will use most.\n._ar$clean_table &lt;- tbls_identical(\"dat_clean\", ._as)\nIt is TRUE when the student’s table has the same column names as the solution’s and the same values in every column.\n\nThe order of the rows doesn’t matter.\nThe order of the columns doesn’t matter.\n\nCapital letters in column names do matter, unless you add ignore.case = TRUE.\nA factor column matches a text column with the same values.\nNumbers have to agree to about eight significant figures, so a rounded column does not match.\n\nThat last point catches a lot of students, so decide what you want. Either tell students not to round and mean it, or give partial credit for a table that is nearly right. For that you need a second criterion.\n\n4.2.1 More than one criterion\nA table that is not identical might still be mostly right. The other table functions each check one thing:\n\n\n\n\n\n\nFunction\n\nTRUE when the student’s table…\n\n\n\ntbl_same_nrows(\"tbl\", ._as)\nhas the same number of rows\n\n\ntbl_same_dims(\"tbl\", ._as)\nhas the same number of rows and columns\n\n\ntbl_same_colnames(\"tbl\", ._as)\nhas the same column names\n\n\ntbl_has_cols(\"tbl\", c(\"a\", \"b\"))\nhas at least the columns you list\n\n\ntbl_cols_equal(\"tbl\", \"col\", ._as)\nhas the same values in one column\n\n\n\nActivity 1 in the example uses two criteria:\n```{r question01}\n._ar$clean_rows &lt;- tbl_same_nrows(\"dat_clean\", ._as, add = FALSE)\n._ar$clean_table &lt;- tbls_identical(\"dat_clean\", ._as)\n```\nThink about what different students get.\n\n\nWhat the student did\nclean_rows\nclean_table\nCredit\n\n\n\nEverything right\nTRUE\nTRUE\nFull (4)\n\n\nFiltered, but kept all six columns\nTRUE\nFALSE\nPartial (2)\n\n\nDidn’t filter\nFALSE\nFALSE\nNone (0)\n\n\nCalled the table something else\nFALSE\nFALSE\nNone (0)\n\n\n\nThe first criterion is the “easier” one: it rewards getting the right participants even if the columns are wrong.\n\n\n\n\n\n\nNoteWhat does add = FALSE do?\n\n\n\nEvery comparison function writes a line of feedback for the student. Two functions looking at the same table often say the same thing twice, for example “you did not define dat_clean” for both criteria. add = FALSE tells a function to keep quiet and leave the talking to the other one. It makes no difference to the mark.\n\n\n\n\n\n\n\n\nTip\n\n\n\nLook at the chunk for question03 in assess_code.Rmd and at Activity 3 in the solution.\n\nHow many criteria does question03 have? \n\nA student makes the right table but rounds both statistics to two decimal places. What credit do they get? \nFull\nPartial\nNone\n\nA student summarises dat when they should have used dat_clean, so their numbers are wrong but the table has two rows and four columns. What credit do they get? \nFull\nPartial\nNone\n\n\n\n\nExplain these answers\n\nThe two criteria are summary_dims (right shape) and summary_table (identical). Both of these students have a table of the right shape with the wrong values in it, so both meet one of two criteria.\nYou might feel that the second student deserves less than the first. That is a design decision: if it matters, add a criterion that tells them apart, such as tbl_cols_equal(\"group_summary\", \"n\", ._as), which only the first student would meet.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-numbers-assess",
+    "href": "04-assess-code.html#sec-numbers-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.3 Checking a number",
+    "text": "4.3 Checking a number\nnum_vals_close() checks a single number.\n._ar$n_excluded &lt;- num_vals_close(\"n_excluded\", ._as, tolerance = 0.1)\nIt is TRUE when the student’s value is within tolerance of the solution’s. The default tolerance is 0.002, and it is an absolute difference, not a percentage. That default suits a statistic reported to two or three decimal places and almost nothing else, so set the tolerance yourself for every question.\n\n\n\n\n\n\n\nThe answer is…\nA sensible tolerance\nWhy\n\n\n\nA count, such as 8\n0.1\nIt has to be exactly right\n\n\nA mean reported to 2 decimal places, such as 36.57\n0.005\nAllows rounding to 2 places but nothing looser\n\n\nA p-value, such as 0.0004\n1e-5\nThe default would accept 0.0012\n\n\nA large number, such as 15234.5\n\n0.5 or more\nThe default would reject sensible rounding\n\n\n\nThe function is strict about what counts as “a single number”. A value in quotes (\"8\") is not a number. Several values (c(8, 12)) never count, even if one of them is right. In both cases the student’s feedback says what was wrong.\nFor a vector of numbers, use vec_vals_close(), which works the same way and also checks the length.\n\n\n\n\n\n\nTip\n\n\n\nIn solution.Rmd, change nothing, but imagine Activity 2 asked for the proportion of participants who were excluded. The right answer would be 8 / 120 = 0.0667.\n\nWith the default tolerance of 0.002, would a student who answered 0.07 get the mark? \nYes\nNo\n\nWould a student who answered 0.065 get the mark? \nYes\nNo\n\n\n\n\nExplain these answers\n\n0.07 is 0.0033 away from the solution, which is outside the tolerance, and 0.065 is 0.0017 away, which is inside it. Whether either of those is “right” depends on what you asked for. If the instructions said “to two decimal places”, then 0.07 is the correct answer and the default tolerance would mark it wrong. You would want something like tolerance = 0.005.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-mcq-assess",
+    "href": "04-assess-code.html#sec-mcq-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.4 Checking a multiple-choice answer",
+    "text": "4.4 Checking a multiple-choice answer\nThere is no special function for multiple choice. Ask students to save the number of their answer, and check it with num_vals_close().\n```{r question05}\n._ar$answer_q5 &lt;- num_vals_close(\"answer_q5\", ._as, tolerance = 0.1)\n\nif (!._ar$answer_q5[[\"vals_match\"]]) {\n  add_feedback(\"* the mean was higher in the app group and p &lt; .05. Option 4 goes beyond what a t-test on wellbeing can tell us\")\n}\n```\nThe if block is new, and it brings us to feedback.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-feedback-assess",
+    "href": "04-assess-code.html#sec-feedback-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.5 Adding your own feedback",
+    "text": "4.5 Adding your own feedback\nThe comparison functions write standard feedback: “your table dat_clean matched the solution table”, “your answer was 4; the correct answer was 2” and so on. It is accurate, and it is not very helpful to a student who wants to know why.\nadd_feedback() adds a line of your own. Wrap it in if so that only the students who need it see it.\nif (!._ar$summary_table) {\n  add_feedback(\"* check that you used `dat_clean`, not `dat`, and that you did not round the values\")\n}\nRead !._ar$summary_table as “if the summary_table criterion was not met”.\nFeedback is shown to students as Markdown, so start each line with * to make a bullet point, and put code in backticks.\n\n\n\n\n\n\nWarning[[\"vals_match\"]] for values, nothing for tables\n\n\n\nThe table functions return a single TRUE or FALSE, so if (!._ar$summary_table) works. The value functions (num_vals_close(), vec_vals_close(), chr_vecs_equal(), lgl_vecs_equal() and ttest_identical()) return two or three named results, and the one that decides the mark is called vals_match. Use [[\"vals_match\"]] to pick it out:\nif (!._ar$answer_q5[[\"vals_match\"]]) {\nIf you forget, R stops with the condition has length &gt; 1, and the review page says “Marking code failed for this answer”. The mark has already been recorded correctly by then, but your feedback is not added.\n\n\nThe best feedback lines come from knowing the common mistakes. You often don’t know them until you have seen the submissions, and that is fine: you can change the marking code and mark again (Section 10.3), or type feedback straight into the review page (Chapter 8).\n\n\n\n\n\n\nTip\n\n\n\nWrite an if block for question02 that tells a student whose n_excluded is wrong to compare the number of rows in dat and dat_clean.\n\n\nSolution\n\n._ar$n_excluded &lt;- num_vals_close(\"n_excluded\", ._as, tolerance = 0.1)\n\nif (!._ar$n_excluded[[\"vals_match\"]]) {\n  add_feedback(\"* compare the number of rows in `dat` and `dat_clean`\")\n}\n\nIf you add it to assess_code.Rmd, save the file. You’ll see how to re-mark with changed marking code in Section 10.3.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-tests-assess",
+    "href": "04-assess-code.html#sec-tests-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.6 Checking a test result",
+    "text": "4.6 Checking a test result\nFor a t-test saved with t.test(), use ttest_identical().\n._ar$wellbeing_test &lt;- ttest_identical(\"wellbeing_test\", ._as)\nIt compares the t-value, the degrees of freedom, the p-value and the group means, with a small tolerance. It ignores the parts of the object that record how the student typed the call, so t.test(wellbeing ~ group, data = dat_clean) and t.test(dat_clean$wellbeing ~ dat_clean$group) both match.\nIt does not ignore real differences. A student who adds var.equal = TRUE has run a different test with different degrees of freedom, and does not match.\nFor anything else, such as a correlation or a model, the most robust approach is to ask students to pull out the number you care about and check that with num_vals_close():\n\nSave the correlation coefficient as a single number called r_value.\n\nThere is also objs_identical(), which checks that two objects are exactly the same in every respect. It is too strict for most things: two models fitted to the same data in slightly different ways are not “identical” to R. Use it only for simple objects.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-plots-assess",
+    "href": "04-assess-code.html#sec-plots-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.7 Plot tasks",
+    "text": "4.7 Plot tasks\nThe pipeline can’t tell a good plot from a bad one, so it doesn’t try. For a plot task, the marking code sets up levels for you to choose from on the review page.\n```{r question06}\n._ar$fig_complete &lt;- TRUE\n._ar$fig_partial &lt;- FALSE\n._ar$fig_none &lt;- FALSE\n```\nThe rules for plot tasks are different from every other task.\n\nEach criterion’s name has to end in a level: _complete (or _full), _partial or _none. What comes before is up to you.\nThere must be exactly one complete level and exactly one none level. The partial level is optional.\nExactly one of them is TRUE. That is the mark a plot gets if you don’t change it.\nThe task has to be listed in PLOT_TASKS in Step 0 (Section 6.3).\n\nOn the review page you see the student’s plot next to the solution’s and choose one level. The points for each level come from task-points.csv in the usual way.\n\n\n\n\n\n\nImportantPlots start with full credit\n\n\n\nYour marking code gives every student the complete level, so in the automatic marks every plot has full credit, including an empty chunk. Nothing is final until you have reviewed it, but if you skipped the review, every student would get full marks for the plot.\nThe review page is a little smarter than the automatic marks. A plot that was drawn starts at Full credit, and an answer that was blank or gave an error starts at No credit. Either way, you look at every plot and choose.\n\n\n\n4.7.1 More than one partial level\nIf your marking scheme has more than three levels for a plot, add criteria ending in _partial2, _partial3 and so on, and add columns with the same names to task-points.csv:\ntask,full_points,partial_points,partial2_points,none_points,label\nquestion06,6,4,2,0,Activity 6\nLeave the extra columns blank for tasks that don’t use them.\n\n4.7.2 Other tasks you want to mark by hand\nA “plot task” is really any task where a person picks a level. If you have a written interpretation or a “choose your own analysis” question, set it up in exactly the same way and list it in PLOT_TASKS. The review page will say “No plot captured” for it, which you can ignore.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-code-assess",
+    "href": "04-assess-code.html#sec-code-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.8 Checking how the answer was made",
+    "text": "4.8 Checking how the answer was made\nSometimes the right number isn’t enough: you want to know that the student calculated it. ._ac holds the student’s code as text, and two helper functions search it.\ncode_includes() is TRUE if the code calls a function. It ignores anything in a comment.\n._ar$used_summarise &lt;- code_includes(\"summarise\", ._ac)\ndef_by_code() is FALSE if the student just typed a number in, as in n_excluded &lt;- 8.\n._ar$n_excluded &lt;- num_vals_close(\"n_excluded\", ._as, tolerance = 0.1)\n._ar$n_by_code &lt;- def_by_code(\"n_excluded\", ._ac)\nUse these sparingly. There is usually more than one good way to write the code, and a check for summarise fails the student who wrote summarize or used count(). Checking what was made is nearly always fairer than checking how.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "04-assess-code.html#sec-together-assess",
+    "href": "04-assess-code.html#sec-together-assess",
+    "title": "4  Writing the Marking Code",
+    "section": "\n4.9 Putting it together",
+    "text": "4.9 Putting it together\n\n\n\n\n\n\nTip\n\n\n\nYou add a seventh activity to the Sleep Study Portfolio:\n\nCreate a table called pet_summary with one row for each type of pet, and two columns called n and mean_sleep. Then save the mean hours of sleep for cat owners as a single number called cat_sleep, rounded to 2 decimal places.\n\nWrite the marking code chunk for question07. It should give full credit when both objects are right and partial credit when one is.\n\n\nOne possible solution\n\n```{r question07}\n._ar$pet_summary &lt;- tbls_identical(\"pet_summary\", ._as)\n._ar$cat_sleep &lt;- num_vals_close(\"cat_sleep\", ._as, tolerance = 0.005)\n\nif (!._ar$pet_summary) {\n  add_feedback(\"* group by `pet`, then use `summarise()` to count the rows and take the mean of `sleep_hours`\")\n}\n```\nThere are two criteria with different names, so meeting one of them gives Partial. The tolerance of 0.005 accepts the unrounded mean and the mean rounded to two places.\nYou would also need to add the chunk to the solution and the template, add a row to task-points.csv, and change the points so that the total still matches the grade table.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Writing the Marking Code</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html",
+    "href": "05-fair.html",
+    "title": "5  Questions That Mark Fairly",
+    "section": "",
+    "text": "Intended Learning Outcomes\nA question marks fairly when a student who understood the task gets the marks and a student who didn’t, doesn’t. Automatic marking is unforgiving about details that a human marker would wave through: a capital letter, a rounded number, a different name. This chapter is about writing questions where those details either don’t arise or are clearly part of what you asked for.\nEverything here follows from the three facts in Section 1.3. If you skipped that section, go back and read it now.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-ilo-fair",
+    "href": "05-fair.html#sec-ilo-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "",
+    "text": "Identify questions that the pipeline would mark unfairly\nRewrite an instruction so that it can be marked automatically\nTest an assessment on your own answers before students see it",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-names-fair",
+    "href": "05-fair.html#sec-names-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.1 Say exactly what to call things",
+    "text": "5.1 Say exactly what to call things\nThe marking code looks for an object by name. A student who gives the right answer the wrong name gets nothing from the automatic marking, and you have to find them and fix it by hand at review.\n\n\n\n\n\n\nWarningPoor example\n\n\n\n\nRemove the participants who failed the attention check.\n\n\n\n\n\n\n\n\n\nTipBetter example\n\n\n\n\nCreate an object called dat_clean that contains only the participants who passed the attention check.\n\n\n\nDo the same for column names. summarise(mean = mean(wellbeing)) and summarise(mean_wellbeing = mean(wellbeing)) are equally good answers to “calculate the mean wellbeing score”, and only one of them matches your solution. So name the columns in the instruction:\n\n… with three columns named n, mean_wellbeing and sd_wellbeing.\n\nLeaving dat_clean &lt;- NULL in the template chunk helps too, because the name is right there.\nIn the worked example, one student called their table clean. They got no credit for Activity 1. But notice that they lost nothing else: Activity 3 uses dat_clean, and theirs ran on the solution’s copy.\n\n\n\n\n\n\nWarningA renamed object can break a later task\n\n\n\nIt works the other way round as well. Suppose that student had gone on to write group_summary &lt;- clean |&gt; ... in Activity 3. The solution never made anything called clean, so that line would give an error: object 'clean' not found. Their Activity 3 would fail because of a naming choice in Activity 1.\nThis is the strongest reason to insist on exact names, and to tell students that every task must use the names given in the instructions.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-packages-fair",
+    "href": "05-fair.html#sec-packages-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.2 Load every package in the solution",
+    "text": "5.2 Load every package in the solution\nOnly the graded chunks of a student’s file are run. If a student loads janitor in their setup chunk and uses clean_names() in a task, that task fails with could not find function \"clean_names\", even though it worked perfectly on their computer.\nYou can prevent most of this in two ways.\n\nLoad every package students have been taught in the solution’s setup chunk, whether or not your own answers use it.\nTell students that if they use any other package, they must call library() inside the task chunk that uses it.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-tables-fair",
+    "href": "05-fair.html#sec-tables-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.3 Decide how exact a table has to be",
+    "text": "5.3 Decide how exact a table has to be\ntbls_identical() means identical. The following all fail it:\n\na rounded column;\nan extra column, or a missing one;\na column name with different capitals;\nnumbers stored as text.\n\nRow order and column order are fine.\nFor each table task, pick one of these approaches.\n\n\nBe explicit, and accept that it is strict. “Do not round the values.” “Keep only these columns.” This suits tasks where following the specification is the point.\n\nAdd criteria for partial credit, such as tbl_same_dims() or tbl_cols_equal() on the column that matters most (Section 4.2).\n\nAsk for less. If you only care about one number, ask students to save that number and check it with num_vals_close() and a tolerance.\n\n\n\n\n\n\n\nTipTest your understanding\n\n\n\nThe solution to a task is:\nage_summary &lt;- dat |&gt;\n  summarise(mean_age = mean(age), sd_age = sd(age))\nand the marking code is ._ar$age_summary &lt;- tbls_identical(\"age_summary\", ._as).\nWhich of these student answers gets the mark?\n\n\nsummarise(dat, mean_age = round(mean(age), 1), sd_age = round(sd(age), 1))summarise(dat, Mean_Age = mean(age), SD_Age = sd(age))summarise(dat, sd_age = sd(age), mean_age = mean(age))summarise(dat, mean_age = mean(age), sd_age = sd(age), n = n())\n\n\n\n\nExplain this answer\n\nOnly the column order differs in the third answer, and column order doesn’t matter. The others fail because of rounding, capital letters and an extra column. All four students clearly know how to use summarise(), which is the argument for either very explicit instructions or more than one criterion.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-tolerance-fair",
+    "href": "05-fair.html#sec-tolerance-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.4 Set a tolerance for every number",
+    "text": "5.4 Set a tolerance for every number\nThe default tolerance in num_vals_close() is 0.002, as an absolute difference. That is far too loose for p-values and proportions near zero, where 0.0004 would match 0.0012. It can be too tight for big numbers, where a student who sensibly rounds 15234.46 to 15234.5 would be marked wrong.\nSo never rely on the default. For each number, ask “what is the worst answer I would still accept?” and set the tolerance just above that difference. The table in Section 4.3 has some starting points.\nAnd say what you want in the instruction: “to 2 decimal places”, “do not round”, “as a proportion between 0 and 1, not a percentage”.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-mcq-fair",
+    "href": "05-fair.html#sec-mcq-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.5 Make multiple-choice answers numbers",
+    "text": "5.5 Make multiple-choice answers numbers\nNumber the options and ask for the number.\n\nReplace NULL with the number of your answer, without quotes.\n\nThen:\n\n\nanswer_q5 &lt;- 2 gets the mark.\n\nanswer_q5 &lt;- \"2\" does not. It is text, not a number.\n\nanswer_q5 &lt;- c(2, 4) does not. Several values never count, so nobody can hedge.\n\n“Without quotes” in the instruction saves a few students every year.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-seed-fair",
+    "href": "05-fair.html#sec-seed-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.6 Set the seed inside the chunk",
+    "text": "5.6 Set the seed inside the chunk\nAnything random (sample(), rnorm(), a bootstrap, a simulation) only matches the solution if both start from the same seed. A seed set in the setup chunk won’t do, because each task is run separately. Put set.seed() on the first line of the task chunk, in the solution and in the template, and tell students to leave it there.\n```{r question08}\nset.seed(8675309)\nboot_sample &lt;- NULL\n```",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-reading-fair",
+    "href": "05-fair.html#sec-reading-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.7 Keep file reading out of graded tasks",
+    "text": "5.7 Keep file reading out of graded tasks\nRead the data in the setup chunk, not in a task. It keeps wrong file paths out of the marks altogether, and it means the pipeline doesn’t need to copy your data into every student’s folder (Section 7.4).\nIf reading a file is the skill you are assessing, you can make it a graded task. The pipeline spots this and copies the data for you. Just be aware that every student with a path that only works on their own laptop will get an error.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-forbidden-fair",
+    "href": "05-fair.html#sec-forbidden-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.8 Things students must not do",
+    "text": "5.8 Things students must not do\nA few functions have no place in a submitted file, and the pipeline removes them before it runs a student’s code: install.packages(), setwd(), View(), help() and ?, among others. The line is commented out, the rest of the chunk still runs, and the student’s feedback tells them which function was removed.\nSo a stray View(dat_clean) costs a student nothing. But a chunk that depends on the removed line, such as one that relies on setwd() to find a file, will fail. It is kinder to warn students in the template than to let them find out from their feedback.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-test-fair",
+    "href": "05-fair.html#sec-test-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.9 Test it before students see it",
+    "text": "5.9 Test it before students see it\nYou would not release an exam without checking the answers. The equivalent here is to run the pipeline on a few submissions you write yourself, before the assessment goes out. Changing a question is easy now and impossible later.\nMake a folder for each pretend student in submissions/, named like Moodle’s (Participant_1_assignsubmission_file, Participant_2_assignsubmission_file and so on). You need at least these:\n\n\n\n\n\n\n\nPretend student\nWhat you expect\nWhat it tells you if you don’t get it\n\n\n\nA copy of the solution\nFull marks on every task\nThe marking code has a mistake, or a task depends on something outside its chunk\n\n\nA copy of the blank template\nZero on every task\nA criterion is being met by doing nothing\n\n\nA copy of the solution with each typical mistake you can think of\nThe partial credit you intended\nYour criteria don’t separate the answers the way you thought\n\n\nAn answer that is right, but written differently from yours\nFull marks\nThe question is checking how, not what\n\n\n\n\nThen run Steps 0 to 4 and look at the review pages.\n\n\n\n\n\n\nTip\n\n\n\nIn the automatic marks from Step 3, the worked example’s blank template would not get zero. Look at assess_code.Rmd and work out which activity gives marks for a blank answer, and why.\n\n\nAnswer\n\nActivity 6, the plot. Its marking code sets fig_complete to TRUE for everyone, so until the plot question has been reviewed, an empty chunk has full credit (Section 4.7). That is by design, because plots are marked by hand. But this is exactly the kind of thing the blank-template test is for: you should know about it before you mark, not find out afterwards.\n\n\n\nAsk a colleague or a GTA to attempt the assessment as well, if you can. They will name things in ways you never thought of.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "05-fair.html#sec-checklist-fair",
+    "href": "05-fair.html#sec-checklist-fair",
+    "title": "5  Questions That Mark Fairly",
+    "section": "\n5.10 Checklist",
+    "text": "5.10 Checklist\n\nEvery instruction names the object to create, and the columns if it is a table.\nNo task depends on an object that only exists if the student named something their own way.\nThe solution’s setup chunk loads every package that has been taught.\nEvery table task says whether to round and which columns to keep, or has more than one criterion.\nEvery num_vals_close() has its own tolerance.\nMultiple-choice answers are numbers, and the template says “without quotes”.\nEvery task that uses random numbers sets the seed inside its chunk.\nNo graded task reads a file, unless that is what you are assessing.\nThe solution gets full marks and a blank template gets what you expect.",
+    "crumbs": [
+      "Writing assessments",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Questions That Mark Fairly</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html",
+    "href": "06-configure.html",
+    "title": "6  Configuring and Checking",
+    "section": "",
+    "text": "Intended Learning Outcomes\nThis chapter starts the marking part of the book. The submissions are in, and you have a copy of the template (or the worked example) open as an RStudio project.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html#sec-ilo-configure",
+    "href": "06-configure.html#sec-ilo-configure",
+    "title": "6  Configuring and Checking",
+    "section": "",
+    "text": "Download submissions and the grading worksheet from Moodle in the form the pipeline expects\nPut every input file in the right folder\nEdit Step 0 for a new assessment\nUse Step 2b to find mismatches between your files before any marking happens",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html#sec-moodle-in",
+    "href": "06-configure.html#sec-moodle-in",
+    "title": "6  Configuring and Checking",
+    "section": "\n6.1 Get the files from Moodle",
+    "text": "6.1 Get the files from Moodle\nYou need two things from the Moodle assignment: the submissions and a blank grading worksheet. Both come from the assignment’s submissions page. The exact menu names move around between Moodle versions, so look for these options.\nThe submissions. Choose the option to download all submissions, with “Download submissions in folders” ticked. You get a zip file containing one folder per student:\nParticipant_100000001_assignsubmission_file/\n  sleep_portfolio.Rmd\nParticipant_100000002_assignsubmission_file/\n  sleep_portfolio.Rmd\nUnzip it and move the student folders into submissions/. Don’t rename them and don’t tidy them up: the number in each folder name is the only link between a mark and a student.\nThe grading worksheet. Choose the option to download the grading worksheet. Save it in grading/ as grading-worksheet.csv. Leave it exactly as it is. Step 9 fills it in.\n\n\n\n\n\n\nWarningIf you can’t find these options\n\n\n\nThe grading worksheet, and uploading feedback files in a zip later on, both depend on the assignment’s Feedback types settings. “Offline grading worksheet” and “Feedback files” need to be ticked. Set these when you create the assignment, and if you didn’t, you can tick them afterwards.\nThe folder names above are what Moodle produces when anonymous submissions are switched on. If your folders are named differently, check with whoever looks after Moodle for your course before you start.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html#sec-inputs",
+    "href": "06-configure.html#sec-inputs",
+    "title": "6  Configuring and Checking",
+    "section": "\n6.2 Put everything in place",
+    "text": "6.2 Put everything in place\n\n\n\n\n\n\n\nWhat\nWhere\nNotes\n\n\n\nSolution, marking code, student template\nassessment/\nFrom Chapter 3 and Chapter 4\n\n\n\ntask-points.csv\nassessment/\nOne row per task (Section 3.3)\n\n\nData files\ndata/\nThe same files students were given, and nothing else\n\n\nStudent folders\nsubmissions/\nStraight from Moodle\n\n\ngrading-worksheet.csv\ngrading/\nStraight from Moodle\n\n\nscheduleA.csv\ngrading/\nAlready there. Check it matches your maximum score (Section 3.4)\n\n\n\n\n\n\n\n\n\nCautionNothing but data in data/\n\n\n\nNever put the solution, or any other .Rmd, .qmd or .html file, in data/. The contents of that folder can be copied into every student’s folder, and a stray solution file there could be marked in place of a student’s work. Step 3 stops if it finds one.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html#sec-step0",
+    "href": "06-configure.html#sec-step0",
+    "title": "6  Configuring and Checking",
+    "section": "\n6.3 Step 0: the settings",
+    "text": "6.3 Step 0: the settings\nStep 0 is the only part of the pipeline you edit. Every line you need to look at is marked &gt;&gt;&gt; EDIT in the comments, and each has an example next to it.\n\n\n\n\n\n\nTip\n\n\n\nOpen assessr_pipeline.qmd in your assessr_example project and find Step 0. As you read about each setting below, find it in the chunk and see what it is set to for the Sleep Study Portfolio.\n\n\n\n6.3.1 Settings to check for every assessment\nThe assessment name appears on the review pages, the summary and every feedback report.\nASSESSMENT_NAME &lt;- \"Sleep Study Portfolio\"\nThe task names must be the chunk names used in your three files, in the order you want them reported. If you used the question01 pattern, you only need to change the number of tasks:\nTASK_NAMES &lt;- paste0(\"question\", sprintf(\"%02d\", 1:6))\nThat line makes question01, question02 and so on up to question06. If your chunks have other names, list them:\nTASK_NAMES &lt;- c(\"q1_import\", \"q2_clean\", \"q3_plot\")\nThe plot tasks are the ones you will mark by hand by choosing a level (Section 4.7).\nPLOT_TASKS &lt;- c(\"question06\")\nIf there are none, leave it as character(0).\nThe pass grade is the lowest passing grade. The summary report lists everyone below it. At Glasgow that is \"D3\" for undergraduate courses and \"C3\" for postgraduate taught courses.\nPASS_GRADE &lt;- \"D3\"\nThe data folder setting has to match how the student template reads the data.\nDATA_SUBDIR &lt;- \"data\"   # the template has read_csv(\"data/sleep_study.csv\")\nDATA_SUBDIR &lt;- \"\"       # the template has read_csv(\"sleep_study.csv\")\nThe three file names must be the names of the files you put in assessment/.\nSOLUTION_FILE    &lt;- file.path(ASSESSMENT_DIR, \"solution.Rmd\")\nASSESS_CODE_FILE &lt;- file.path(ASSESSMENT_DIR, \"assess_code.Rmd\")\nSTUDENT_TEMPLATE &lt;- file.path(ASSESSMENT_DIR, \"student_template.Rmd\")\nYou can either rename your files to match these or change the names here. If your solution is called RM2 ANOVA solution.Rmd, write file.path(ASSESSMENT_DIR, \"RM2 ANOVA solution.Rmd\").\n\n6.3.2 Settings for the feedback reports\nTwo settings change what students see in their feedback. They never change a mark, and you can come back to them just before Step 8.\nClass statistics. With SHOW_COHORT_STATS &lt;- TRUE, each report has a “How the class did” box with the class mean, the median and a chart of the grade distribution, and each question shows the percentage of the class who got it fully correct.\nSHOW_COHORT_STATS &lt;- TRUE\n\n\n\n\n\n\nWarningTurn class statistics off for a small class\n\n\n\nIn a small class, a grade distribution can let students work out each other’s marks. If there are only one or two bars on the chart, everyone knows who is in them. Set SHOW_COHORT_STATS &lt;- FALSE for small classes and for any run that covers only a handful of students.\n\n\nThe theme. FEEDBACK_THEME is \"psyteachr\" by default, which gives the reports psyTeachR colours and the rainbow stripe. \"standard\" gives a plain navy design. Open the files in the examples/ folder to see both.\n\n6.3.3 Settings you can usually leave alone\n\n\nCOPY_DATA &lt;- \"auto\" decides whether the data files are copied into each student’s folder. Leave it on \"auto\" (Section 7.4).\n\nTASK_TIME_LIMIT &lt;- 60 is the number of seconds one task of one student’s code may run before it is stopped. It exists to catch endless loops. Raise it only if your solution itself takes a long time.\n\nRERUN_ALL &lt;- FALSE and FEEDBACK_ONLY_IDS &lt;- NULL are for re-runs and late submissions (Chapter 10).\n\nAppendix B lists every setting in one place.\n\n6.3.4 Run it\nWhen you run the Step 0 chunk, it prints what it understood.\nPoints loaded from assessment/task-points.csv\nAssessment: Sleep Study Portfolio\nTasks: 6\nMax score: 22\nPlot tasks: question06\n\nScorecard:\n  question01: Full = 4, Partial = 2, None = 0\n  question02: Full = 2, Partial = 1, None = 0\n  question03: Full = 4, Partial = 2, None = 0\n  question04: Full = 4, Partial = 2, None = 0\n  question05: Full = 2, Partial = 1, None = 0\n  question06: Full = 6, Partial = 3, None = 0\nRead it. This scorecard is what every student will be marked with, so check the number of tasks, the maximum score and the points against your marking scheme.\nStep 0 stops with a message if task-points.csv has a task missing, a blank cell, or points in the wrong order (partial worth more than full, say).\n\n\n\n\n\n\nImportantRe-run Step 0 whenever you change it\n\n\n\nEditing the chunk does nothing until you run it. If you change a setting and the pipeline carries on as if you hadn’t, this is almost always why.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html#sec-step12",
+    "href": "06-configure.html#sec-step12",
+    "title": "6  Configuring and Checking",
+    "section": "\n6.4 Steps 1 and 2: load the functions",
+    "text": "6.4 Steps 1 and 2: load the functions\nSteps 1 and 2 define the comparison functions and the code that reads and runs submissions. Run each chunk. They print nothing, which is what success looks like.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "06-configure.html#sec-step2b",
+    "href": "06-configure.html#sec-step2b",
+    "title": "6  Configuring and Checking",
+    "section": "\n6.5 Step 2b: check that the files line up",
+    "text": "6.5 Step 2b: check that the files line up\nStep 2b reads your solution, marking code and student template and checks that they agree with each other and with Step 0. It marks nothing, takes a second and saves you from most of the mistakes that would otherwise show up as a column of zeros.\nValidating chunk names across files...\n  Solution file: all 6 expected chunks found.\n  Assess code file: all 6 expected chunks found.\n  Student template: all 6 expected chunks found.\n\nAll validation checks passed.\nIt checks that:\n\nevery name in TASK_NAMES is a chunk in all three files;\neverything in PLOT_TASKS is a real task;\neach plot task’s criteria end in a level, with exactly one complete level and one none level;\nno task is written like a plot task but missing from PLOT_TASKS;\nthere is a row of points for every task;\nthe data paths in your files match DATA_SUBDIR.\n\nWhen something is wrong, it says what and where. Let’s break it on purpose, because recognising these messages is most of the skill.\n\n\n\n\n\n\nTip\n\n\n\n\nIn Step 0, change the task names line so that it makes seven tasks, not six: 1:7 where it says 1:6.\nRun Step 0. What happens?\nChange it back to 1:6 and run Step 0 again.\n\n\n\nWhat you should see\n\nStep 0 itself stops, because task-points.csv has no row for question07. You never get as far as Step 2b. The pipeline is built so that a mismatch is caught at the earliest step that can see it.\n\n\n\n\n\n\n\n\n\nTip\n\n\n\n\nIn Step 0, change the plot tasks line to PLOT_TASKS &lt;- character(0), as if you had forgotten that Activity 6 is a plot.\nRun Step 0 and then Step 2b. Read the message.\nPut PLOT_TASKS &lt;- c(\"question06\") back, and run Step 0 and Step 2b again until all checks pass.\n\n\n\nWhat you should see\n\nStep 2b stops and tells you that question06 has both a full and a none criterion but is not listed in PLOT_TASKS.\nThis check matters. Outside PLOT_TASKS, a task gets full credit only when every criterion is met. A plot only ever has one level ticked, so every student would have met “some but not all” and been given Partial, whatever the marker chose.\n\n\n\n\n\n\n\n\n\nWarningFix the files, not the check\n\n\n\nWhen Step 2b complains, the fix is always in your three assessment files or in Step 0. A chunk called Question01 in one file and question01 in another is a real problem that would lose marks. After any fix, run Step 0 and Step 2b again.\n\n\n\n\n\n\n\n\nTipTest your understanding\n\n\n\n\nYour student template reads the data with read_csv(\"scores.csv\"). What should DATA_SUBDIR be? \n“data”\n““\n”scores.csv”\nIt doesn’t matter\n\nYou edit PASS_GRADE in Step 0 and go straight to Step 6. The summary still uses the old pass grade. Why? \nStep 6 ignores PASS_GRADE\nYou didn’t re-run the Step 0 chunk\nYou need to restart R",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Configuring and Checking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html",
+    "href": "07-marking.html",
+    "title": "7  Running the Marking",
+    "section": "",
+    "text": "Intended Learning Outcomes",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-ilo-marking",
+    "href": "07-marking.html#sec-ilo-marking",
+    "title": "7  Running the Marking",
+    "section": "",
+    "text": "Run Step 3 and read its progress lines and summary\nUse the summary to spot a problem with a question before you review anything\nRecognise the common problems with student files and decide what to do about them\nExplain when the data files are copied into the submission folders",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-setup-marking",
+    "href": "07-marking.html#sec-setup-marking",
+    "title": "7  Running the Marking",
+    "section": "Set-up",
+    "text": "Set-up\n\n\n\n\n\n\nTip\n\n\n\n\nOpen your assessr_example project and assessr_pipeline.qmd.\nRun Steps 0, 1, 2 and 2b. Check that Step 2b says All validation checks passed.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-step3",
+    "href": "07-marking.html#sec-step3",
+    "title": "7  Running the Marking",
+    "section": "\n7.1 Run Step 3",
+    "text": "7.1 Run Step 3\nStep 3 is the marking itself. One click does three things:\n\ndecides whether the data files need to be copied into the student folders;\nruns your solution to build the key;\nmarks each submission, task by task.\n\n\n\n\n\n\n\nTip\n\n\n\nRun the Step 3 chunk and watch the console.\nIf you already ran it in Chapter 2, it will tell you that everyone has been marked and skip straight to the summary. To watch it from scratch, delete everything in pipeline_data/ except README.md, then run it again. Deleting that folder’s contents is always safe: it just makes the pipeline start over.\n\n\n\n7.1.1 The progress lines\nOne line is printed as each submission finishes.\n=== Step 3c: Assessing all submissions ===\nMarking 8 submission(s). A line is printed as each one finishes.\n[1/8] ID 100000001 ok (1s; about 9s left)\n[2/8] ID 100000002 ok (0s; about 5s left)\n[3/8] ID 100000003 ok (0s; about 3s left)\n[4/8] ID 100000004 ok; CHECK FILE: code block renamed: question04 is called 'question4' (0s; about 2s left)\n[5/8] ID 100000005 ok (0s; about 2s left)\nThe example takes a few seconds. A real class with a large dataset takes longer, typically around ten seconds a student, and the estimate of the time left settles down after the first few.\nok means the file was read and marked. It does not mean the student did well. A student who scored zero on everything is still ok.\nYou may also see messages from students’ code scattered among these lines, such as ggplot2 telling someone to pick a better bin width. They are harmless.\n\n\n\n\n\n\nNoteYou can stop and carry on\n\n\n\nResults are saved after every student. If you need your laptop back, press the red Stop button. When you run Step 3 again, it picks up where it stopped. The same goes for a crash or a power cut.\n\n\n\n7.1.2 The summary\n=== Summary ===\nTotal task assessments: 48\nUnique submissions assessed: 8\n  question01: 5/8 correct (62%)\n  question02: 7/8 correct (88%)\n  question03: 6/8 correct (75%)\n  question04: 6/8 correct (75%)\n  question05: 5/8 correct (62%)\n  question06: marked by hand on its review page (7/8 ran without an error)\n\nNo failures - all submissions assessed successfully.\n“Correct” here means that every criterion was met, so it counts Full credit only. These are the automatic marks before any review.\nThis is your first quality check, and it is a check on you, not on the students. Look for a question with a surprisingly low percentage. When nearly everyone gets a question wrong, the usual cause is one of these:\n\nthe marking code has a mistake, such as a typo in an object name;\nthe question was stricter than you meant, for example about rounding;\nthe instructions were ambiguous, and most students read them the other way;\nthe solution is wrong.\n\nA question that 0% of students get right is almost never the students’ fault.\n\n\n\n\n\n\nTipTest your understanding\n\n\n\nStep 3 reports question02: 2/68 correct (3%) for a task that asks for a mean to two decimal places. What do you do first? \nCarry on. It was a hard question\nLook at the marking code and a few answers for that question before reviewing anything\nSet RERUN_ALL to TRUE and run Step 3 again\nGive everyone the marks\n\n\nExplain this answer\n\nThree per cent is a signal that something is wrong with the question or the marking code, quite possibly the tolerance. Open the review page for that question (Chapter 8) and look at what students actually answered. If the marking code needs to change, change it and re-mark (Section 10.3) before you spend an hour reviewing.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-unmarked",
+    "href": "07-marking.html#sec-unmarked",
+    "title": "7  Running the Marking",
+    "section": "\n7.2 Submissions that could not be marked",
+    "text": "7.2 Submissions that could not be marked\n\n7.2.1 No code file\nNear the top of the Step 3 output for the example is this:\n=== No .Rmd or .qmd submitted: 1 student(s) NOT marked ===\n  ID 100000007: no .Rmd or .qmd submitted (found: sleep_portfolio.html)\nAsk for an .Rmd/.qmd or mark these by hand; Step 9 leaves their grade blank.\nThis student uploaded their knitted file and not the file with their code in it. The pipeline has nothing to run, so they are left out of everything that follows: they get no review card, no grade and no feedback report, and their row in the Moodle worksheet is left blank.\nWhat happens next is a decision for your course. You might ask for the right file and treat it as a late submission (Chapter 10), or mark the HTML by hand.\n\n7.2.2 More than one code file\nIf a student’s folder holds two .Rmd or .qmd files, Step 3 stops and lists them. It will not guess which one to mark. Move the extra file out of the folder (don’t delete it; put it somewhere outside submissions/) and run Step 3 again.\n\n7.2.3 Failures\nVery occasionally a file can’t be processed at all. Step 3 records these as failures, lists them with the error message and carries on with everyone else. After you fix or replace the file, run Step 3 again: it marks only the failures and anyone new.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-file-problems",
+    "href": "07-marking.html#sec-file-problems",
+    "title": "7  Running the Marking",
+    "section": "\n7.3 Problems with student files",
+    "text": "7.3 Problems with student files\nAfter the progress lines, Step 3 lists files that need a look.\nCheck these submission files (their marks may be zero for a reason the student did not intend):\n  ID 100000004: code block renamed: question04 is called 'question4'\nThe pipeline only marks a chunk whose name is exactly the name in the template. This student changed question04 to question4, so their Activity 4 was not found and scored zero, although the code inside it is correct.\nThese are the problems the pipeline can detect, roughly in order of how often we see them.\n\n\n\n\n\n\nWhat the student did\nWhat happens\n\n\n\nChanged a chunk name (question4, Question04)\nThat task is not marked. Step 3 tells you the name they used\n\n\nDeleted the backticks that close a chunk\nEverything up to the next backticks is read as code, which usually gives an error\n\n\nDamaged the opening line of a chunk\nThe chunk is not found\n\n\nUsed their own file with unnamed chunks\nNothing is marked. Step 3 says how many chunks have no name\n\n\nSubmitted the wrong file\nNo graded chunks are found\n\n\nUsed the same chunk name twice\nOnly the last one is marked\n\n\nPasted code from Word or a PDF\nCurly quotes are a syntax error, so the task scores zero\n\n\nSaved the file in an old Windows encoding\nThe file is read anyway, and Step 3 notes it\n\n\n\nIn every case the reason is also written into the student’s feedback for that task, so you will see it on the review page and they will see it in their report.\nNone of this changes a mark. The pipeline reports the problem and leaves the decision to you. Should a student who wrote a correct t-test lose four points for deleting a zero from a chunk name? Some courses say yes, because following the template was part of the instructions and students were warned. Others give the marks and a stern note. Either is defensible. What matters is that you decide once and apply it to everyone, and that the decision is recorded. You make the change on the review page (Section 8.3), where it is logged.\n\n\n\n\n\n\nTip\n\n\n\nOpen the file submitted by student 100000004 (in submissions/Participant_100000004_assignsubmission_file/).\n\nFind the renamed chunk.\nThis student has a second problem, in Activity 1, which Step 3 did not list. What is it?\n\n\n\nAnswer\n\nLook closely at the quotation marks around pass in question01. They are curly quotes, the kind you get by pasting from Word. R can’t read them, so the chunk gives a syntax error and scores zero.\nStep 3 doesn’t list this under “Check these submission files”, because the file itself is fine: the chunk was found and run. It shows up as an error on the review page for Activity 1, and you’ll see it there in Chapter 8.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-data-marking",
+    "href": "07-marking.html#sec-data-marking",
+    "title": "7  Running the Marking",
+    "section": "\n7.4 Data files",
+    "text": "7.4 Data files\nThe first thing Step 3 printed was about data.\n=== Step 3a: Copying data files to submission directories ===\nCOPY_DATA is \"auto\": no graded task chunk (TASK_NAMES) in the solution, the student\ntemplate or any submission reads a file, so the data files are not copied into the\nsubmission folders.\nRemember that a student’s setup chunk is never run. Their graded chunks use the data that your solution read in. So in most assessments, the students’ folders don’t need a copy of the data at all.\nThe exception is a graded chunk that reads a file itself, with read_csv() or one of its relatives. Then the file has to be there when that chunk runs. With COPY_DATA &lt;- \"auto\", Step 3 looks through the graded chunks of your files and every submission, copies the data only if one of them reads a file, and tells you what it decided.\nYou rarely need to change this. The one case is when the review pages show errors such as “cannot open file” or “does not exist” on a graded task. That means a task needed the data and \"auto\" did not see it. Then:\n\nset COPY_DATA &lt;- TRUE and RERUN_ALL &lt;- TRUE in Step 0 and run Step 0;\nrun Step 3 again;\nset RERUN_ALL back to FALSE.\n\n\n\n\n\n\n\nNoteWhy not just copy the data every time?\n\n\n\n\n\nSpace, mostly. One of our regression portfolios had 68 students and a 64 MB dataset, which is 4.3 GB of copies, all of which OneDrive then tried to upload. If an earlier run has left copies behind, remove_copied_data() lists them and remove_copied_data(dry_run = FALSE) deletes them. It only removes files that are identical to the ones in data/.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-safety",
+    "href": "07-marking.html#sec-safety",
+    "title": "7  Running the Marking",
+    "section": "\n7.5 A word about safety",
+    "text": "7.5 A word about safety\nStep 3 runs code written by students on your computer, with your access to your files. The pipeline blocks the obvious risks: code that tries to quit R, run system commands, delete files or change your working directory is stopped, an endless loop is cut off after TASK_TIME_LIMIT seconds, and one student’s code can’t change how the next student is marked.\nIt is not a sandbox, though. Only ever mark files that you downloaded from Moodle yourself, and don’t run the pipeline on a file that somebody emailed you without opening it and reading it first.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "07-marking.html#sec-outputs-marking",
+    "href": "07-marking.html#sec-outputs-marking",
+    "title": "7  Running the Marking",
+    "section": "\n7.6 What Step 3 leaves behind",
+    "text": "7.6 What Step 3 leaves behind\nEverything goes in pipeline_data/. You don’t need to open any of it, but it helps to know that it is there.\n\n\nassessment_results.rds holds every automatic mark, every piece of feedback and each student’s code. Steps 4 to 9 all start from this file.\n\nassessment_review.csv is the same information as a spreadsheet, if you want to look at it in Excel.\n\nplot_data.rds holds the students’ plots.\n\nno_code_submissions.csv lists the students with no code file, so that Step 9 can explain their blank grades.\n\nmarking_times.csv records how long each task took, which is useful if one task is slow.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Running the Marking</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html",
+    "href": "08-review.html",
+    "title": "8  Reviewing and Moderating",
+    "section": "",
+    "text": "Intended Learning Outcomes\nThe automatic marks from Step 3 are a first draft. This chapter is where you turn them into marks that you are prepared to put your name to. It is the part of the pipeline that takes real time and real judgement, and nothing after it works properly until it is done.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-ilo-review",
+    "href": "08-review.html#sec-ilo-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "",
+    "text": "Generate the review pages and find your way around one\nChange an automatic mark and edit the feedback that goes with it\nMark a plot task by choosing a level\nSave your reviews where the pipeline can find them, and import them\nUse the moderation log to see what was changed",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-setup-review",
+    "href": "08-review.html#sec-setup-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "Set-up",
+    "text": "Set-up\n\n\n\n\n\n\nTip\n\n\n\n\nOpen your assessr_example project and assessr_pipeline.qmd.\nIf you have restarted R since you ran Step 3, run Steps 0, 1 and 2 again.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-step4",
+    "href": "08-review.html#sec-step4",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.1 Step 4: make the review pages",
+    "text": "8.1 Step 4: make the review pages\n\n\n\n\n\n\nTip\n\n\n\nRun the Step 4 chunk. Then, in the Files pane, open the reviews/ folder. Click on review_question01.html and choose View in Web Browser.\n\n\nStep 4 writes one page per question: review_question01.html, review_question02.html and so on. Each one is a single file with everything inside it, so it works offline and you can hand a question to a co-marker by sending them one file.\n\n\n\n\n\n\nCautionReview pages contain student work\n\n\n\nEach page holds every student’s code for that question. Treat the files as you would a pile of exam scripts, and share them only with the marking team.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-page-review",
+    "href": "08-review.html#sec-page-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.2 Around a review page",
+    "text": "8.2 Around a review page\n\n\n\n\n\nFigure 8.1: The review page for Activity 1 of the worked example.\n\n\nFrom top to bottom, the page has:\n\n\nTabs for the other questions. They link to the other files in reviews/.\n\nA summary bar with the number of answers that were automatically correct and incorrect, the number that gave an error, and the number you have not yet reviewed.\n\nThe solution code, folded away. Click to open it. On a plot question, the solution’s plot is here too.\n\nFilter buttons to show only the incorrect answers, only the correct ones, only the errors or only the ones you have not reviewed.\nOne card per student.\n\nThe Save Review button, which stays at the bottom of the window.\n\nIncorrect answers come first, because they are the ones that need you. Answers that are word-for-word the same are put next to each other.\n\n8.2.1 A student’s card\nEach card shows:\n\nthe student’s Moodle ID, and badges: Correct or Incorrect, Error if their code gave one, and “Same code as n others” if several students wrote exactly the same thing;\ntheir code for this task (folded away for correct answers; click “Code” to open it);\nthe error message, if there was one;\nfor some tasks, the student’s output next to the expected output;\na tick box for each criterion in your marking code, ticked if it was met;\nthe feedback the student will get, in a box you can type in.\n\n\n\n\n\n\n\nTip\n\n\n\nOn the Activity 1 page, find the card for student 100000002.\n\nWhich criterion did they meet? \nclean_rows\nclean_table\nBoth\nNeither\n\nWhat credit will they get for this task if you change nothing? \nFull\nPartial\nNone\n\n\nNow open their code. Does the automatic mark seem fair to you?\n\n\nOur view\n\nThey filtered correctly but kept all six columns when the task asked for five. The marking code was written to give partial credit for exactly this (Section 4.2), and the feedback tells them that the column names were wrong. We would leave it as it is.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-moderate",
+    "href": "08-review.html#sec-moderate",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.3 Changing a mark",
+    "text": "8.3 Changing a mark\nYou change a mark by ticking or unticking criteria. The credit follows from the ticks in the same way as it did automatically: all ticked is Full, some is Partial, none is None.\nWhenever you change a mark, change the feedback as well. The feedback box still holds whatever the pipeline wrote, and a student who is given full credit next to a message saying their object was not defined is going to be confused. The page helps you here: a card whose mark has changed but whose feedback hasn’t is highlighted, and you are asked to confirm when you save.\nLet’s work through a real case. Student 100000004 renamed a chunk, so their correct t-test was not marked (Section 7.3).\n\n\n\n\n\n\nTip\n\n\n\n\nClick the Activity 4 tab at the top of the page.\nFind student 100000004. Their card is near the top, with an Incorrect badge. Read the feedback: it explains that a chunk called question4 was found, but the name must be exactly question04.\nDecide what you would do. For this walk-through, we’ll give the marks.\nTick wellbeing_test. The card is highlighted, to remind you that the feedback no longer fits.\n\nReplace the feedback with something like:\n\nYour code block was named question4, not question04, so it was not marked automatically. I checked your code by hand and the t-test matched the solution, so you have full credit. Please keep the block names exactly as they are in the template next time.\n\n\nClick Save Review. We’ll come to what that does in a moment.\n\n\n\n\n\n\n\n\n\nWarningHow do you know the renamed code was right?\n\n\n\nThe card for student 100000004 on the Activity 4 page shows no code, because as far as the pipeline is concerned there was none. To check it, open their file from submissions/ and read the chunk. For a short answer, comparing it with the solution by eye is enough. For anything longer, the reliable way is to correct the chunk name in a copy of their file and re-mark it. Never edit the original submission.\n\n\n\n8.3.1 Answers that are the same\nWhen several students have written identical code, their cards carry a “Same code as n others” badge and a button: Copy this mark and feedback to the n identical answers. Mark one, write the feedback once and click the button. It asks you to confirm first.\nThis is a big time-saver on real cohorts, where thirty students may have typed the same wrong line. It is also the fair thing to do: identical answers get identical marks and identical feedback.\n\n8.3.2 Reading errors\nThe Errors Only filter shows the answers whose code stopped with an error. They are worth a look even when the mark is obviously zero, because the error often tells you something that the student needs to hear.\n\n\n\n\n\n\nTip\n\n\n\nGo back to the Activity 1 tab and click Errors Only.\n\nWhat caused student 100000004’s error? \nThey misspelled filter()\nThey used the wrong dataset\nCurly quotation marks around pass\nThey forgot the pipe\n\n\nThe automatic feedback shows them R’s error message, which is unexpected input. That is accurate and not much help. Add a line to the feedback box that tells them what went wrong and how to avoid it, for example:\n\nThe quotation marks around pass are curly quotes, which R can’t read. This usually happens when code is pasted from Word or a PDF. Type quotation marks directly in RStudio.\n\nThen click Save Review.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-plots-review",
+    "href": "08-review.html#sec-plots-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.4 Marking plots",
+    "text": "8.4 Marking plots\nPlot questions look a little different.\n\n\n\n\n\nFigure 8.2: The review page for Activity 6, a plot task.\n\n\nEach card shows the plot that the student’s code drew. In place of the criteria there is “Select one level”, with the points for each level in brackets. Ticking one level unticks the others.\nA plot that was drawn starts at Full credit, and an answer that was blank or gave an error starts at No credit. The summary bar says “manual review required”, and it means it: the “Correct” badges on this page mean nothing until you have looked.\nThe feedback box starts empty, because the pipeline has no opinion about plots. Anything you want the student to know, you type.\n\n\n\n\n\n\nTip\n\n\n\nGo to the Activity 6 tab and open Correct Plot to see what the solution drew. The task asked for a plot showing the distribution of wellbeing in each group, with informative axis labels.\nMark all eight plots. Our marks are below, but decide your own first.\n\n\nHow we marked them\n\n\n\n\n\n\n\n\n\nStudent\nWhat they drew\nLevel\nWhy\n\n\n\n100000001, 100000002, 100000004, 100000009\nViolin and boxplot by group, labelled\nFull\nDoes everything that was asked\n\n\n100000003\nOne histogram of everyone’s wellbeing\nPartial\nShows a distribution, but not for each group, and the axes are not labelled\n\n\n100000006, 100000008\nBoxplot by group with default axis labels\nPartial\nRight plot, no labels\n\n\n100000005\nNothing\nNone\nThe chunk was empty\n\n\n\nThe four identical violin plots can be done with one click of the copy button. So can the two identical boxplots: mark one as Partial, write the feedback about labs(), and copy it to the other.\nYou may well disagree with us about the histogram. That is what moderation meetings are for.\n\nWhen you are done, click Save Review.\n\n\n\n\n\n\n\n\nWarning“No plot captured”\n\n\n\nA card says this when the student’s code ran but drew nothing. The usual reasons are an empty chunk, an error, or a plot that was saved to an object (p &lt;- ggplot(...)) and never printed. Look at the code before you decide. A student who built a perfectly good plot and forgot to print it is a different case from one who wrote nothing.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-save-review",
+    "href": "08-review.html#sec-save-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.5 Saving your review",
+    "text": "8.5 Saving your review\nSave Review writes your marks and feedback for that question to a small file called reviewed_question01.json (with the right question name). Step 5 reads these files, and it only looks in the reviews/ folder.\n\n\nIn Chrome and Edge, a Save As window opens with the file name filled in. The first time, go to your project’s reviews/ folder and save there. The browser remembers the folder, so for every later question you just press Save.\n\nIn Firefox and Safari, the file goes to your Downloads folder. Move it into reviews/ yourself before you run Step 5.\n\nDon’t rename the files. If you save a question twice and end up with reviewed_question01 (1).json as well, leave both there. The pipeline reads them all and uses the most recent review of each student.\n\n\n\n\n\n\nImportantSave every question, including the ones you didn’t change\n\n\n\nStep 5 wants a saved review for every question. A page you looked at and agreed with still needs its Save Review click. This is deliberate: the saved file is the record that somebody checked that question.\n\n\n\n8.5.1 If you close the page by accident\nYour work is saved in the browser as you go. If you close the tab, or the browser crashes, open the same page again in the same browser, and a message tells you that your unsaved changes were restored. That is a safety net and nothing more. Only Save Review writes the file that the pipeline reads.\n\n8.5.2 Sharing the marking\nBecause each question is its own page and its own saved file, questions can be split between markers. Each marker opens their page, reviews it and sends back the reviewed_....json file, and you put them all in reviews/.\n\n\n\n\n\n\nTip\n\n\n\nReview and save the pages you haven’t done yet: Activities 2, 3 and 5. You should end up with six reviewed_....json files in reviews/.\nAs you go, look at Activity 5. Three students got this multiple-choice question wrong, in three different ways. Use the feedback on each card to work out what each of them did.\n\n\nAnswer\n\n\nStudent 100000003 answered \"2\" in quotes, which is text and not a number. They chose the right option.\nStudent 100000005 answered 4.\nStudent 100000006 answered c(2, 4). Several values never count.\n\nWould you give student 100000003 the marks? The template said “without quotes”, so we would not. But it is your call, and whichever way you go, this is where you make it.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-step5",
+    "href": "08-review.html#sec-step5",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.6 Step 5: import your reviews",
+    "text": "8.6 Step 5: import your reviews\n\n\n\n\n\n\nTip\n\n\n\nGo back to RStudio and run the Step 5 chunk.\n\n\nFound reviews in: reviewed_question01.json, reviewed_question02.json, ...\n  question01: 8 submissions imported\n  ...\nModeration log saved to pipeline_data/moderation_log.csv: 5 mark(s) changed by moderation, 5 feedback text(s) edited.\n\n=== Import Summary ===\nEvery task has been reviewed for every student.\nYour numbers will depend on what you changed. The line to look for is the last one: every task has been reviewed for every student. If a question’s file is missing, Step 5 tells you which, and Step 6 will refuse to calculate grades from a half-reviewed set of marks. Save the missing page, put the file in reviews/ and run Step 5 again.\n\n8.6.1 The moderation log\nStep 5 also writes pipeline_data/moderation_log.csv, with one row for every student and task:\n\n\nsub_id: the student’s Moodle ID\n\ntask: the task name\n\nauto_credit: the credit the pipeline gave automatically\n\nmoderated_credit: the credit after your review\n\nmark_changed: TRUE if the two differ\n\nfeedback_edited: TRUE if you changed the feedback\n\nreviewed_at: when the review was saved\n\n(auto_level and moderated_level are only filled in for plot tasks with more than one partial level.)\nFilter it to the rows where mark_changed is TRUE and you have a complete list of every mark that a person overrode. That is what a second marker or an external examiner will want to see.\n\n\n\n\n\n\nTip\n\n\n\nOpen pipeline_data/moderation_log.csv (click it in the Files pane and choose View File, or open it in Excel).\n\nIf you followed our marks for Activities 4 and 6, how many rows have mark_changed as TRUE? \n\n\n\n\nExplain this answer\n\nOne for the renamed chunk in Activity 4, and four plots in Activity 6: three that you moved to Partial, and the empty chunk, which had Full credit in the automatic marks and None after review.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-redo-review",
+    "href": "08-review.html#sec-redo-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.7 Changing your mind",
+    "text": "8.7 Changing your mind\nYou can come back to a review page whenever you like. Run Step 4 again and the pages are rebuilt starting from your saved reviews, so your earlier ticks and feedback are all still there. Change what you need to, save, and run Step 5 again.\nBefore it rebuilds anything, Step 4 copies your saved reviews into a backup_... folder inside reviews/. You will probably never need it.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "08-review.html#sec-checklist-review",
+    "href": "08-review.html#sec-checklist-review",
+    "title": "8  Reviewing and Moderating",
+    "section": "\n8.8 Checklist",
+    "text": "8.8 Checklist\n\nEvery question’s page has been opened and looked at.\nEvery card with an Error badge has been read.\nEvery “Check these submission files” case from Step 3 has a decision, applied consistently.\nEvery plot has been looked at and given a level.\nEvery changed mark has feedback that matches it.\nEvery question has a saved reviewed_....json file in reviews/.\nStep 5 says that every task has been reviewed for every student.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Reviewing and Moderating</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html",
+    "href": "09-grades.html",
+    "title": "9  Grades and Feedback",
+    "section": "",
+    "text": "Intended Learning Outcomes\nThe judgement is done. The last four steps turn your reviewed marks into the things students receive, and each of them takes a minute or two. The one that deserves your attention is Step 7, the summary, because it is your last chance to catch a problem while it is still cheap to fix.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-ilo-grades",
+    "href": "09-grades.html#sec-ilo-grades",
+    "title": "9  Grades and Feedback",
+    "section": "",
+    "text": "Calculate grades from the reviewed marks\nUse the cohort summary to check the marking before anything is released\nGenerate feedback reports and check them\nUpload grades and feedback to Moodle",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-setup-grades",
+    "href": "09-grades.html#sec-setup-grades",
+    "title": "9  Grades and Feedback",
+    "section": "Set-up",
+    "text": "Set-up\n\n\n\n\n\n\nTip\n\n\n\n\nOpen your assessr_example project and assessr_pipeline.qmd.\nIf you have restarted R, run Steps 0, 1 and 2 again.\nCheck that you have run Step 5 since you last saved a review (Section 8.6).",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-step6",
+    "href": "09-grades.html#sec-step6",
+    "title": "9  Grades and Feedback",
+    "section": "\n9.1 Step 6: calculate grades",
+    "text": "9.1 Step 6: calculate grades\nStep 6 takes each student’s credit on each task, looks up the points in task-points.csv, adds them up, and converts the total to a grade with scheduleA.csv.\n\n\n\n\n\n\nTip\n\n\n\nRun the Step 6 chunk.\n\n\nSchedule A loaded: 23 grade bands\nUsing reviewed results from: pipeline_data/marked.rds\n\nScore distribution:\n  Mean: 16.9 / 22\n  Median: 16.5 / 22\n  Min: 10, Max: 22\n\nGrade distribution:\n  A1: 2 (25%)\n  A5: 2 (25%)\n  B3: 3 (38%)\n  D2: 1 (12%)\n\nPer-question credit breakdown:\n  question01: Full=5, Partial=1, None=2\n  question02: Full=7, Partial=0, None=1\n  ...\nThese are the numbers from our reviews. Yours will differ if you marked the plots or the renamed chunk differently.\nCheck the second line. Using reviewed results means that the grades are based on your reviews. If it says that it is using the automatic marks, no reviews have been imported: go back to Section 8.6.\nStep 6 writes grading/all_grades_forUpload.csv, with one row per student: their Moodle ID (in a column called guid), their score and their Grade. A more detailed file, pipeline_data/task_credit_detail.csv, has a row for every student and task, which is useful when a student asks where a mark came from.\n\n9.1.1 When Step 6 stops\nStep 6 refuses to produce grades that might be wrong. It stops with a message if:\n\nthe grade table does not go up to your maximum score (Section 3.4);\nsome answers have a reviewed mark and others don’t, for instance because one question’s review was never saved;\nStep 3 has been run again since the reviews were imported, so that the reviews may belong to different results.\n\nEach message says what to do. The fix is usually to save the missing review or run Step 5 again.\n\n\n\n\n\n\nTipTest your understanding\n\n\n\nIn the example, student 100000005 got Full credit for Activities 1, 2 and 3 and no credit for Activities 4, 5 and 6. Use the scorecard in Section 6.3 and the grade table in grading/scheduleA.csv.\n\nWhat is their score? \n\nWhat is their grade?",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-step7",
+    "href": "09-grades.html#sec-step7",
+    "title": "9  Grades and Feedback",
+    "section": "\n9.2 Step 7: the cohort summary",
+    "text": "9.2 Step 7: the cohort summary\nStep 7 has no chunk to run. You render a separate report.\n\n\n\n\n\n\nTip\n\n\n\nIn the grading/ folder, open summary_report.qmd and click Render. This file is safe to render: it only reads the grades that Step 6 saved.\n\n\n\n\n\n\n\nFigure 9.1: The top of the cohort summary report for the worked example.\n\n\nThe report has:\n\nthe grade distribution, as a chart and a table;\nthe points per question, showing how many students got Full, Partial and None on each;\nthe mean points per question;\na list of students below the pass grade you set in Step 0;\na list of students with zero.\n\n\n9.2.1 What to look for\nRead it as if a colleague had done the marking and asked you to check it.\n\n\nDoes the distribution look like this class? You know roughly how the cohort has been doing. A mean that is two grade bands away from what you expected needs an explanation before it goes anywhere.\n\nIs there a question that almost nobody got right? You looked at this after Step 3, but the numbers now include your review. A question that is still at 10% is telling you something about the question.\n\nIs there a question where nobody got Partial? If you meant partial credit to be possible, the criteria may not be separating answers as you intended (Section 4.2).\n\nWho is on the fail list and the zero list? Look at each one. A zero is sometimes a student who did no work, and sometimes a student who submitted the wrong file or renamed every chunk (Section 7.3). Make sure you have made a decision about every one of them, and not just missed them.\n\nIf something needs to change, go back and change it: edit the review (Section 8.7), or fix the marking code and re-mark (Section 10.3). Then run Steps 5 and 6 and render the summary again. This loop is the reason the summary comes before the feedback.\n\n\n\n\n\n\nWarningThe summary names students\n\n\n\nThe fail list and the zero list contain Moodle IDs. The report is for the marking team and the exam board, not for students.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-step8",
+    "href": "09-grades.html#sec-step8",
+    "title": "9  Grades and Feedback",
+    "section": "\n9.3 Step 8: feedback reports",
+    "text": "9.3 Step 8: feedback reports\nStep 8 writes a feedback report for every graded student and packages the reports for Moodle.\n\n\n\n\n\n\nTip\n\n\n\n\nIn Step 0, check SHOW_COHORT_STATS and FEEDBACK_THEME (Section 6.3). If you change either, run the Step 0 chunk again.\nRun the Step 8 chunk.\nIn feedback_reports/, open the folder for student 100000002 and view feedback_report.html in your browser.\n\n\n\n\n\n\n\n\nFigure 9.2: The feedback report for student 100000002.\n\n\nEach report shows:\n\nthe student’s score and grade;\n\nhow the class did, if SHOW_COHORT_STATS is on;\nfor every task, the credit and points, the student’s own code, the feedback (yours, where you edited it), and the solution, which opens when they click “View solution”;\nthe student’s own plot, for plot tasks;\nbuttons to show only the questions they got wrong.\n\n\n9.3.1 Check before you upload\nOpen at least three reports before anything goes to Moodle: a strong student, a weak one and one whose marks you changed. You are checking that:\n\nthe score and grade match all_grades_forUpload.csv;\nyour edited feedback appears where you expect it, and reads sensibly next to the credit;\nthe solution shown for each task is what you want students to see;\nthe class statistics are appropriate for the size of the class.\n\n\n\n\n\n\n\nTip\n\n\n\nOpen the report for student 100000004 and find Activity 4. This is the student whose renamed chunk you gave credit for in Section 8.3.\n\nDoes the report show Full credit for Activity 4? \nYes, with the feedback I wrote\nNo, it still shows the automatic mark\n\n\nIf it doesn’t, the most likely reason is that the review was saved somewhere other than reviews/, or that Step 5 was not run again after saving. Fix that, then run Steps 5, 6 and 8 again.\n\n\n\n\n\n\n\n\nImportantFeedback reports include the solution\n\n\n\nEvery report contains your full solution code. If some students have extensions, think about when you release the feedback. You can generate reports for everyone now and upload them later, or hold everything back until the last submission is in.\n\n\n\n9.3.2 The zip files\nStep 8 finishes by zipping the reports.\n=== Packaging feedback for Moodle upload ===\nTotal feedback size is 0.2 MB -- fits in a single zip (limit: 90 MB)\n  Created feedback_upload.zip (8 students, ~0.2 MB)\nThe zip is saved in grading/. Inside it, each report sits in a folder with the same name as the student’s submission folder, which is how Moodle knows whose it is. For a large class with lots of plots, the reports may be split across several zips to stay under Moodle’s upload limit, and you upload each one in turn.\nIf Step 8 stops and says it can’t find a zip program, see Section 2.1.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-step9",
+    "href": "09-grades.html#sec-step9",
+    "title": "9  Grades and Feedback",
+    "section": "\n9.4 Step 9: the Moodle worksheet",
+    "text": "9.4 Step 9: the Moodle worksheet\nStep 9 takes the blank worksheet you downloaded from Moodle and fills in the Grade column.\n\n\n\n\n\n\nTip\n\n\n\nRun the Step 9 chunk, then open grading/grading-worksheet-completed.csv.\n\n\nJoin results:\n  Students with grades: 8\n  No .Rmd or .qmd submitted (NOT graded - grade by hand): 1\n    ID 100000007: no .Rmd or .qmd submitted (found: sleep_portfolio.html)\n  No submission in Moodle: 1\nEveryone on the worksheet is accounted for, and the pipeline separates the reasons for a blank grade so that nobody slips through:\n\n\nNo .Rmd or .qmd submitted. They submitted something, but not a code file. This is the student who uploaded the HTML. You need to deal with them by hand.\n\nSubmitted in Moodle but not graded. They are on the worksheet as having submitted, but the pipeline has no grade for them. Check the failures from Step 3, and check that their folder is actually in submissions/.\n\nNo submission in Moodle. They didn’t submit.\n\nThe completed worksheet has exactly the same columns as the one you downloaded, so Moodle will accept it back.\n\n\n\n\n\n\nWarningDon’t open and re-save the worksheet in Excel\n\n\n\nExcel likes to “help” with CSV files, by reformatting dates and dropping leading zeros, and Moodle can then reject the file. Open the completed worksheet to check it if you like, but close it without saving.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-upload",
+    "href": "09-grades.html#sec-upload",
+    "title": "9  Grades and Feedback",
+    "section": "\n9.5 Upload to Moodle",
+    "text": "9.5 Upload to Moodle\nBoth uploads happen on the assignment’s submissions page, in the same menu you used to download the submissions.\n\n\nGrades. Choose the option to upload the grading worksheet and select grading-worksheet-completed.csv. Moodle shows you a confirmation screen listing what will change. Read it before you confirm.\n\nFeedback. Choose the option to upload multiple feedback files in a zip and select feedback_upload.zip. Again, Moodle lists the files it matched to students before you confirm. Repeat for each zip if there are several.\n\nThen check one student in Moodle: does the grade match, and does the feedback file open?\n\n\n\n\n\n\nCautionUploading is not releasing, unless it is\n\n\n\nWhether students can see grades and feedback as soon as you upload them depends on how the assignment is set up, for example whether it uses a marking workflow or hidden grades. Check with your course lead before you upload if you are not sure. Once grades have been seen, they can’t be unseen.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "09-grades.html#sec-checklist-grades",
+    "href": "09-grades.html#sec-checklist-grades",
+    "title": "9  Grades and Feedback",
+    "section": "\n9.6 Checklist",
+    "text": "9.6 Checklist\n\nStep 6 says it is using reviewed results.\nThe summary report has been read, and nothing in it is unexplained.\nEvery student on the fail and zero lists has been looked at.\nAt least three feedback reports have been opened and checked.\nEvery blank grade on the completed worksheet has a known reason.\nYou know when grades and feedback will become visible to students.\nAfter the upload, one student’s grade and feedback have been checked in Moodle.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>Grades and Feedback</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html",
+    "href": "10-late.html",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "",
+    "text": "Intended Learning Outcomes\nMarking is rarely one clean pass. Someone has an extension, someone submits the right file a week later, and you find a mistake in your marking code after reviewing three questions. The pipeline expects all of this. The rule that makes it work is that the same folder is used throughout: you never make a second copy of the pipeline for the stragglers.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html#sec-ilo-late",
+    "href": "10-late.html#sec-ilo-late",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "",
+    "text": "Add a late or extension submission without re-marking anyone else\nSend feedback to named students only\nRe-mark after changing the marking code or the solution, and keep the reviews you want to keep\nSay what is safe to re-run and what needs care",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html#sec-add-late",
+    "href": "10-late.html#sec-add-late",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "\n10.1 Adding a late submission",
+    "text": "10.1 Adding a late submission\nIn the worked example, student 100000007 uploaded only their knitted HTML file. Suppose they have now sent the right file, and your course has agreed to accept it.\n\n\n\n\n\n\nTip\n\n\n\nYou are going to add their submission. To stand in for their file, we’ll use a copy of another student’s.\n\nIn submissions/, copy sleep_portfolio.Rmd from the folder of student 100000001 into the folder of student 100000007. In real life you would download their new submission from Moodle and put their folder in submissions/.\nRun Steps 0, 1 and 2, then run Step 3.\n\n\n\nStep 3 notices that one submission is new and marks only that one.\n=== Step 3c: Assessing 1 new and 0 previously failed submission(s) ===\n  (8 already-assessed submissions kept)\n  New: 100000007\n[1/1] ID 100000007 ok (1s)\n\n\n\n\n\n\nTip\n\n\n\n\nRun Step 4. It reports that each page now has 9 submissions, 1 of them not yet reviewed.\nOpen reviews/review_question01.html and click Not Yet Reviewed. Only the new student’s card is shown, with a “Not yet reviewed” badge. All of your earlier marks and feedback for everyone else are still there.\nReview the new student on each of the six pages, clicking Save Review on each one. Save into reviews/ as before. Saving over the old file and saving a second copy are both fine.\nRun Step 5 and Step 6.\n\n\n\nEveryone’s grades are recalculated in Step 6, but from the same marks as before, so nobody else’s grade changes.\n\n\n\n\n\n\nWarningYou have to save every page again\n\n\n\nThe new student appears on every question’s page, so every page needs its Save Review click, even though you are only looking at one card on each. If you miss one, Step 5 warns you:\nWARNING: not yet reviewed (Step 6 will stop until these are saved):\n  question03: 1 student(s)\n\n\n\n10.1.1 Feedback for the new student only\nYou don’t want to upload everyone’s feedback to Moodle a second time. FEEDBACK_ONLY_IDS limits Step 8 to the students you name.\n\n\n\n\n\n\nTip\n\n\n\n\n\nIn Step 0, find FEEDBACK_ONLY_IDS and change it to:\nFEEDBACK_ONLY_IDS &lt;- c(100000007)\n\nRun Step 0 again, then run Step 8.\nLook in grading/. There is a new zip called feedback_upload_selected_ followed by the date and time. It contains one report.\nSet FEEDBACK_ONLY_IDS &lt;- NULL again and run Step 0, so that you don’t trip over it next time.\nRun Step 9 to fill in the worksheet again.\n\n\n\nThe class statistics on the new student’s report still describe the whole class, not only the students in this run.\nFor the grade, either upload the new completed worksheet or, for one student, type the grade into Moodle by hand. That is often quicker and it is easier to be sure what changed.\n\n\n\n\n\n\nTipTest your understanding\n\n\n\n\nThree extension submissions arrive on different days. How many copies of the pipeline folder do you need? \n\nAfter adding a late submission and running Step 3, which students are marked? \nEveryone, from scratch\nOnly the new submission, and any that failed before\nNobody, until RERUN_ALL is set to TRUE",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html#sec-replaced",
+    "href": "10-late.html#sec-replaced",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "\n10.2 A replaced submission",
+    "text": "10.2 A replaced submission\nSometimes a student’s file is replaced, not added: they submitted the wrong assignment and are allowed to swap it. Put the new file in their folder in place of the old one, so that the folder still holds only one code file.\nStep 3 won’t mark them again by itself, because as far as it knows they have been done. You need a full re-mark, which is the next section. When you get to the review pages afterwards, that student’s cards will be “Not yet reviewed” on every question where their code is different: a saved review only applies to the code it was made for, so a review of the old file is never attached to new work.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html#sec-rerun",
+    "href": "10-late.html#sec-rerun",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "\n10.3 Re-marking everyone",
+    "text": "10.3 Re-marking everyone\nYou need to mark everyone again when something changes that affects every student:\n\nyou changed the marking code, for example to fix a tolerance or add feedback;\nyou changed the solution;\nyou changed the data files;\nyou updated the pipeline itself part-way through.\n\nChanging the points in task-points.csv is not on this list. Points are applied in Step 6, so run Step 0 again and then Step 6, 8 and 9.\nTo re-mark:\n\nMake your change and save the file.\nIn Step 0, set RERUN_ALL &lt;- TRUE. Run Step 0, Steps 1 and 2, and Step 2b.\nRun Step 3. It says RERUN_ALL = TRUE (re-marking every submission).\nSet RERUN_ALL &lt;- FALSE and run Step 0 again, so that the next run doesn’t start from scratch by surprise.\nDeal with your saved reviews, as described below.\nRun Step 4, review what needs reviewing, and run Steps 5 and 6.\n\nIf you skip from Step 3 to Step 6, the pipeline stops you: it knows that the imported reviews belong to the old results, and tells you to run Steps 4 and 5 first.\n\n10.3.1 What happens to the reviews you already saved\nThis is the part to think about before you re-mark.\nA saved review always wins over the automatic mark. When Step 4 rebuilds the pages, any answer that already has a saved review starts from that review, with the ticks and the feedback you saved. This is what protects your moderation when you add a late submission. It also means that if you have already saved a review for a question, changing the marking code for that question appears to do nothing: the page shows your saved marks and your saved feedback, not the new automatic ones.\nSo, for each question whose marking you changed:\n\n\nIf you have not saved a review for it yet, there is nothing to do. The page shows the new automatic marks.\n\nIf you have saved a review and want the new automatic marks, move that question’s saved files out of reviews/ before you run Step 4. Move reviewed_question02.json, and any copies such as reviewed_question02 (1).json, to a folder outside the project. The page then starts from the new automatic marks, with every card “Not yet reviewed”, and you review that question again.\n\nIf you have saved a review and want to keep your decisions, leave the files where they are. The marks stay as you saved them.\n\nQuestions you did not change can keep their saved reviews either way.\n\n\n\n\n\n\nTip\n\n\n\nIn Section 4.5 you wrote an if block that adds feedback to question02 when n_excluded is wrong. Put it to use.\n\nAdd the block to the question02 chunk in assessment/assess_code.Rmd, if you haven’t already, and save the file.\nFollow steps 2 to 4 above to re-mark everyone.\nRun Step 4 and open the Activity 2 page. Find student 100000003, whose answer was wrong. Is your new feedback line there?\nNow move reviewed_question02.json out of reviews/, run Step 4 again, and reload the page.\n\n\n\nWhat you should see\n\nAt step 3, the new line is not there. You saved a review of Activity 2 in Chapter 8, and the saved feedback wins.\nAfter step 4, every card on the page is “Not yet reviewed”, and student 100000003’s feedback ends with your new line. Review the page, save it and run Step 5.\n\n\n\n\n\n\n\n\n\nImportantIf feedback has already gone out\n\n\n\nRe-marking after students have seen their grades is a different kind of decision from fixing something mid-marking. A corrected mark that goes down needs handling according to your school’s policy, not just a re-run. Talk to your course lead first.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html#sec-safe",
+    "href": "10-late.html#sec-safe",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "\n10.4 What is safe to re-run",
+    "text": "10.4 What is safe to re-run\n\n\n\n\n\n\n\nStep\nSafe to re-run?\nWhat to know\n\n\n\n0, 1, 2, 2b\nAlways\nThey only load settings and functions and check files\n\n\n3\nYes\nWith RERUN_ALL &lt;- FALSE it only marks new and failed submissions\n\n\n4\nYes\nPages start from your saved reviews, which are backed up first\n\n\n5\nYes\nIt reads whatever is in reviews/ at that moment\n\n\n6\nYes\nRun it again after any change to reviews or points\n\n\n7\nYes\nRender it after Step 6\n\n\n8\nYes\nReports are overwritten. Check FEEDBACK_ONLY_IDS first\n\n\n9\nYes\nThe completed worksheet is overwritten\n\n\n\nThe steps downstream of a change don’t update themselves. If you change a review, run Steps 5, 6, 8 and 9 again. Steps 8 and 9 check that they agree with Step 6 and stop if the marks have moved since, so you can’t upload a feedback report that disagrees with the grade.\n\n10.4.1 Starting again from nothing\nTo wipe the slate and mark as if for the first time, delete the contents of pipeline_data/ (keep the README.md). To discard your reviews as well, move the reviewed_....json files out of reviews/. Your inputs, in assessment/, data/, submissions/ and grading/, are never deleted by the pipeline, and you should never need to delete them either.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "10-late.html#sec-archive",
+    "href": "10-late.html#sec-archive",
+    "title": "10  Late Submissions and Re-runs",
+    "section": "\n10.5 At the end",
+    "text": "10.5 At the end\nWhen the marks are confirmed, the folder is the record of how they were arrived at: the submissions, the marking code, your saved reviews, the moderation log, the grades and the feedback. Keep the whole thing, somewhere access-controlled, for as long as your school’s retention policy says, and then delete it. If you used OneDrive, check that it has finished syncing before you close the lid.",
+    "crumbs": [
+      "Marking",
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>Late Submissions and Re-runs</span>"
+    ]
+  },
+  {
+    "objectID": "license.html",
+    "href": "license.html",
+    "title": "License/Citation",
+    "section": "",
+    "text": "Citation\nThis book is licensed under Creative Commons Attribution-ShareAlike 4.0 International License (CC-BY-SA 4.0). You are free to share and adapt this book. You must give appropriate credit, provide a link to the license, and indicate if changes were made. If you adapt the material, you must distribute your contributions under the same license as the original.\nNordmann, E. (2026) Marking with assessR: Writing and marking auto-assessed R assignments. v1.0. Retrieved from https://psyteachr.github.io/assessr-book/",
+    "crumbs": [
+      "License/Citation"
+    ]
+  },
+  {
+    "objectID": "app-functions.html",
+    "href": "app-functions.html",
+    "title": "Appendix A — Marking Functions",
+    "section": "",
+    "text": "A.1 How to read this chapter\nThis chapter lists every function you can use in the marking code (Chapter 4). They are defined in Step 1 of the pipeline, so there is nothing to install or load.\nIn every function:\n“Decides the mark” tells you which part of the result counts as the criterion when you write it to ._ar$....",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-how",
+    "href": "app-functions.html#sec-functions-how",
+    "title": "Appendix A — Marking Functions",
+    "section": "",
+    "text": "the first argument is the name of the student’s object, in quotes;\n\n._as is the solution, and is always written exactly like that;\nby default the student’s object is compared with the solution object of the same name. To compare with a differently named solution object, use the soltbl, solvar or solvec argument;\n\nadd = FALSE stops the function writing feedback. It never changes the result.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-tables",
+    "href": "app-functions.html#sec-functions-tables",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.2 Tables",
+    "text": "A.2 Tables\n\n\n\n\n\n\n\nFunction\n\nTRUE when\nOptions\n\n\n\ntbls_identical(\"tbl\", ._as)\nThe tables have the same column names and the same values. Row and column order are ignored\n\nignore.case = TRUE ignores capitals in column names. factor_as_character = FALSE requires factor columns to be factors with the same levels\n\n\ntbl_same_dims(\"tbl\", ._as)\nSame number of rows and columns\n\n\n\ntbl_same_nrows(\"tbl\", ._as)\nSame number of rows\n\n\n\ntbl_same_colnames(\"tbl\", ._as)\nSame column names, in any order\n\n\n\ntbl_has_cols(\"tbl\", c(\"a\", \"b\"))\nThe student’s table has at least these columns. Note that there is no ._as\n\n\n\n\ntbl_cols_equal(\"tbl\", \"col\", ._as)\nOne column has the same values as in the solution, in any order\n\nignore_order = FALSE requires the same row order. solcol = \"other\" compares with a differently named solution column\n\n\n\nAll of these return a single TRUE or FALSE. All of them are FALSE, with feedback, if the object does not exist or is not a table.\ntbls_identical() compares numbers to about eight significant figures. tbl_cols_equal() checks the type of the column as well as its values, so numbers stored as text do not match.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-values",
+    "href": "app-functions.html#sec-functions-values",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.3 Numbers and other values",
+    "text": "A.3 Numbers and other values\n\n\n\n\n\n\n\n\nFunction\nChecks\nReturns\nDecides the mark\n\n\n\nnum_vals_close(\"x\", ._as, tolerance = 0.002)\nA single number is within tolerance of the solution (absolute difference)\n\nis_single_val, vals_match\n\nvals_match\n\n\nvec_vals_close(\"x\", ._as, tolerance = 0.002)\nEvery number in a vector is within tolerance, and the vector is the right length\n\nlengths_match, vals_match\n\nvals_match\n\n\nchr_vecs_equal(\"x\", ._as)\nA text vector has the same values in the same order\n\nlengths_match, vals_match\n\nvals_match\n\n\nlgl_vecs_equal(\"x\", ._as)\nA vector of TRUE and FALSE values matches\n\nlengths_match, vals_match\n\nvals_match\n\n\n\nOptions:\n\n\nnum_vals_close() takes ignore.case = TRUE, which finds the student’s object even if its name has different capitals (N_Excluded for n_excluded).\n\nchr_vecs_equal() takes ignore_order = TRUE.\n\nThese functions return more than one named result. In an if, pick out the one you want:\nif (!._ar$answer_q5[[\"vals_match\"]]) {\n  add_feedback(\"* ...\")\n}\nnum_vals_close() has some rules of its own.\n\nText (\"8\"), NA, NaN and infinite values never match.\nSeveral values (c(8, 12)) never match, even if one of them is right.\nIf the student saved a one-row table where a number was asked for, the value counts only if it is unambiguous: it is the table’s only numeric column, or it is in a column with the same name as the object. The feedback tells them a single value was expected.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-objects",
+    "href": "app-functions.html#sec-functions-objects",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.4 Test results and other objects",
+    "text": "A.4 Test results and other objects\n\n\n\n\n\n\n\nFunction\nChecks\nDecides the mark\n\n\n\nttest_identical(\"x\", ._as, tolerance = 1e-4)\nA t.test() result has the same t, degrees of freedom, p and estimates as the solution. Also works for other tests saved in the same kind of object, such as cor.test()\n\nvals_match\n\n\nobjs_identical(\"x\", ._as)\nTwo objects have the same class and are exactly identical\nThe single TRUE or FALSE\n\n\n\n\nttest_identical() returns exists, is_htest and vals_match.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-code",
+    "href": "app-functions.html#sec-functions-code",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.5 The student’s code",
+    "text": "A.5 The student’s code\n\n\n\n\n\n\nFunction\n\nTRUE when\n\n\n\ncode_includes(\"summarise\", ._ac)\nThe student’s code calls that function. Comments are ignored\n\n\ndef_by_code(\"x\", ._ac)\nThe student’s code calculates x. It is FALSE if the right-hand side starts with a number, as in x &lt;- 8",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-fun",
+    "href": "app-functions.html#sec-functions-fun",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.6 Functions written by students",
+    "text": "A.6 Functions written by students\nFor tasks that ask students to write a function.\n\n\n\n\n\n\nFunction\nWhat it does\n\n\n\nfun_exists(\"my_fn\")\n\nTRUE if the student defined a function with that name\n\n\nfun_try(\"my_fn\", 1, 2)\nCalls the student’s function with the arguments you give. Returns a list with error (TRUE if it failed) and result\n\n\n\n\nfun_try() does not return TRUE or FALSE, so use its result in a check of your own:\n._ar$fn_exists &lt;- fun_exists(\"add_two\")\n\nattempt &lt;- fun_try(\"add_two\", 5)\n._ar$fn_works &lt;- !attempt$error && isTRUE(attempt$result == 7)",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-feedback",
+    "href": "app-functions.html#sec-functions-feedback",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.7 Feedback",
+    "text": "A.7 Feedback\n\n\n\n\n\n\nFunction\nWhat it does\n\n\nadd_feedback(\"* text\")\nAdds a line to the student’s feedback for this task. Several pieces of text are joined together",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-objects-given",
+    "href": "app-functions.html#sec-functions-objects-given",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.8 Objects the pipeline gives you",
+    "text": "A.8 Objects the pipeline gives you\n\n\n\n\n\n\nObject\nContents\n\n\n\n._ar\nThe results list. Each different name you write to is one criterion\n\n\n._as\nThe solution’s objects at the end of this task\n\n\n._ac\nThe student’s code for this task, as text\n\n\n._err\n\nTRUE if the student’s code for this task gave an error",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-functions.html#sec-functions-met",
+    "href": "app-functions.html#sec-functions-met",
+    "title": "Appendix A — Marking Functions",
+    "section": "\nA.9 What counts as a met criterion",
+    "text": "A.9 What counts as a met criterion\nWhatever you write to ._ar$name is turned into met or not met.\n\n\n\n\n\n\nYou write\nMet when\n\n\n\nA single TRUE or FALSE\n\nIt is TRUE\n\n\n\nA named result containing vals_match\n\n\nvals_match is TRUE\n\n\n\nAny other set of several TRUE/FALSE values\nThe last one is TRUE\n\n\n\nNA\nNever\n\n\nAnything else, such as text\nNever\n\n\n\nSo you can write your own checks with ordinary R, as long as each one ends up as a single TRUE or FALSE. If the marking code writes nothing to ._ar for a task, every student gets no credit for it.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Marking Functions</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html",
+    "href": "app-settings.html",
+    "title": "Appendix B — Settings and Files",
+    "section": "",
+    "text": "B.1 Settings to check for every assessment\nThis chapter lists every setting in Step 0 of the pipeline and every file the pipeline reads or writes. Remember to run the Step 0 chunk again after changing any setting.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-every",
+    "href": "app-settings.html#sec-settings-every",
+    "title": "Appendix B — Settings and Files",
+    "section": "",
+    "text": "Setting\nWhat it is\nExample\n\n\n\n\nASSESSMENT_NAME\nThe name shown on review pages and reports\n\"Sleep Study Portfolio\"\n\n\nTASK_NAMES\nThe chunk names of the tasks, in reporting order\npaste0(\"question\", sprintf(\"%02d\", 1:6))\n\n\nPLOT_TASKS\nThe tasks marked by hand by choosing a level\nc(\"question06\"), or character(0) for none\n\n\nPASS_GRADE\nThe lowest passing grade, used by the summary report\n\"D3\" (undergraduate), \"C3\" (postgraduate taught)\n\n\nDATA_SUBDIR\nWhere the student template reads data from\n\"data\" for read_csv(\"data/file.csv\"), \"\" for read_csv(\"file.csv\")\n\n\nSOLUTION_FILE\nThe solution’s file name\nfile.path(ASSESSMENT_DIR, \"solution.Rmd\")\n\n\nASSESS_CODE_FILE\nThe marking code’s file name\nfile.path(ASSESSMENT_DIR, \"assess_code.Rmd\")\n\n\nSTUDENT_TEMPLATE\nThe student template’s file name\nfile.path(ASSESSMENT_DIR, \"student_template.Rmd\")",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-feedback",
+    "href": "app-settings.html#sec-settings-feedback",
+    "title": "Appendix B — Settings and Files",
+    "section": "B.2 Feedback report settings",
+    "text": "B.2 Feedback report settings\nThese change what the feedback reports show. They never change marks or grades.\n\n\n\n\n\n\n\n\nSetting\nWhat it does\nValues\n\n\n\n\nSHOW_COHORT_STATS\nShows the “How the class did” box: mean, median, number of students and grade distribution\nTRUE or FALSE. Use FALSE for a small class\n\n\nSHOW_QUESTION_PCT\nShows “Class: X% fully correct” on questions. Follows SHOW_COHORT_STATS unless you change it\nTRUE, FALSE, or a list of task names such as c(\"question01\", \"question04\")\n\n\nFEEDBACK_THEME\nThe look of the reports\n\"psyteachr\" (the default) or \"standard\"",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-run",
+    "href": "app-settings.html#sec-settings-run",
+    "title": "Appendix B — Settings and Files",
+    "section": "B.3 Run options",
+    "text": "B.3 Run options\nChange these between runs, and change them back afterwards.\n\n\n\n\n\n\n\n\nSetting\nWhat it does\nNormal value\n\n\n\n\nRERUN_ALL\nTRUE makes Step 3 mark every submission from scratch (Section 10.3)\nFALSE\n\n\nFEEDBACK_ONLY_IDS\nLimits Step 8 to the Moodle IDs you list (Section 10.1)\nNULL\n\n\nCOPY_DATA\nWhether Step 3 copies the data files into each submission folder (Section 7.4)\n\"auto\"\n\n\nTASK_TIME_LIMIT\nSeconds that one task of one student’s code may run before it is stopped\n60",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-rare",
+    "href": "app-settings.html#sec-settings-rare",
+    "title": "Appendix B — Settings and Files",
+    "section": "B.4 Settings you should not need",
+    "text": "B.4 Settings you should not need\nStep 0 also sets the folder names (ASSESSMENT_DIR, GRADING_DIR, PIPELINE_DIR, FEEDBACK_DIR, REVIEW_DIR) and the names of the files the pipeline writes. Leave these alone. The folder names submissions and data are fixed and can’t be changed.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-points",
+    "href": "app-settings.html#sec-settings-points",
+    "title": "Appendix B — Settings and Files",
+    "section": "B.5 Points",
+    "text": "B.5 Points\nPoints are set in assessment/task-points.csv, not in Step 0 (Section 3.3).\n\n\n\n\n\n\n\n\nColumn\nNeeded?\nWhat it is\n\n\n\n\ntask\nYes\nThe task name, matching TASK_NAMES\n\n\nfull_points\nYes\nPoints for full credit\n\n\npartial_points\nNo\nPoints for partial credit. If the column is missing, it is one less than full\n\n\nnone_points\nNo\nPoints for no credit. If the column is missing, it is 0\n\n\nlabel\nNo\nThe name students see, such as “Activity 1”\n\n\npartial2_points, partial3_points, …\nNo\nPoints for extra partial levels on plot tasks\n\n\n\nPoints must be in the order full ≥ partial ≥ none. The maximum score is the sum of full_points, and grading/scheduleA.csv must run from 0 to that number.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-inputs",
+    "href": "app-settings.html#sec-settings-inputs",
+    "title": "Appendix B — Settings and Files",
+    "section": "B.6 What you provide",
+    "text": "B.6 What you provide\n\n\n\n\n\n\n\nFile\nFolder\n\n\n\n\nSolution, marking code, student template (.Rmd or .qmd)\nassessment/\n\n\ntask-points.csv\nassessment/\n\n\nThe data files students were given\ndata/\n\n\nOne Participant_&lt;id&gt;_assignsubmission_file folder per student\nsubmissions/\n\n\nscheduleA.csv (shipped; edit if not out of 22)\ngrading/\n\n\ngrading-worksheet.csv (blank, from Moodle)\ngrading/\n\n\nreviewed_&lt;task&gt;.json (saved from the review pages)\nreviews/",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-settings.html#sec-settings-outputs",
+    "href": "app-settings.html#sec-settings-outputs",
+    "title": "Appendix B — Settings and Files",
+    "section": "B.7 What the pipeline writes",
+    "text": "B.7 What the pipeline writes\n\n\n\n\n\n\n\n\n\nFile\nFolder\nWritten by\nWhat it is\n\n\n\n\nassessment_results.rds\npipeline_data/\nStep 3\nEvery automatic mark, with feedback and code\n\n\nassessment_review.csv\npipeline_data/\nStep 3\nThe same, as a spreadsheet\n\n\nplot_data.rds\npipeline_data/\nStep 3\nThe students’ plots\n\n\nno_code_submissions.csv\npipeline_data/\nStep 3\nStudents who submitted no .Rmd or .qmd\n\n\nmarking_times.csv\npipeline_data/\nStep 3\nSeconds taken by each task\n\n\nreview_&lt;task&gt;.html\nreviews/\nStep 4\nThe review pages\n\n\nbackup_&lt;time&gt;/\nreviews/\nStep 4\nCopies of your saved reviews\n\n\nmarked.rds, marked_by_task.rds\npipeline_data/\nStep 5\nThe reviewed marks\n\n\nmoderation_log.csv\npipeline_data/\nStep 5\nAutomatic and reviewed credit, side by side\n\n\nall_grades_forUpload.csv\ngrading/\nStep 6\nScore and grade for each student\n\n\ntask_credit_detail.csv\npipeline_data/\nStep 6\nCredit and points for each student and task\n\n\nsummary_report.html\ngrading/\nStep 7\nThe cohort summary\n\n\nfeedback_report.html\nfeedback_reports/&lt;student folder&gt;/\nStep 8\nOne report per student\n\n\nfeedback_upload.zip\ngrading/\nStep 8\nThe reports, packaged for Moodle\n\n\ngrading-worksheet-completed.csv\ngrading/\nStep 9\nThe worksheet with grades filled in",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>Settings and Files</span>"
+    ]
+  },
+  {
+    "objectID": "app-troubleshooting.html",
+    "href": "app-troubleshooting.html",
+    "title": "Appendix C — Troubleshooting",
+    "section": "",
+    "text": "C.1 Before marking\nThe pipeline’s own messages nearly always say what is wrong and what to do, so read the whole message before anything else. This chapter covers the situations that come up most often, by step.\nTwo fixes solve a large share of problems:",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Troubleshooting</span>"
+    ]
+  },
+  {
+    "objectID": "app-troubleshooting.html#sec-trouble-before",
+    "href": "app-troubleshooting.html#sec-trouble-before",
+    "title": "Appendix C — Troubleshooting",
+    "section": "",
+    "text": "What you see\nLikely cause\nWhat to do\n\n\n\n\ncould not find function or object 'TASK_NAMES' not found\nR was restarted, or an earlier step was skipped\nRun Steps 0, 1 and 2\n\n\nStep 0: task-points.csv is missing rows for: ...\nTASK_NAMES has a task with no row of points\nAdd the row, or correct the number of tasks in TASK_NAMES\n\n\nStep 2b reports a chunk missing from one of your files\nA chunk name differs between the solution, marking code and template\nMake the names identical in all three files. Check capitals and zeros\n\n\nStep 2b: tasks “have both a full and a none level … but are not in PLOT_TASKS”\nA hand-marked task is not listed\nAdd it to PLOT_TASKS and run Step 0 again (Section 6.5)\n\n\nStep 2b warns about data paths and DATA_SUBDIR\nThe template reads data from a different place than the setting says\nSet DATA_SUBDIR to match the template (Section 6.3)\n\n\nRendering the pipeline does nothing useful\nThe pipeline is not meant to be rendered\nRun it chunk by chunk",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Troubleshooting</span>"
+    ]
+  },
+  {
+    "objectID": "app-troubleshooting.html#sec-trouble-marking",
+    "href": "app-troubleshooting.html#sec-trouble-marking",
+    "title": "Appendix C — Troubleshooting",
+    "section": "C.2 Step 3: marking",
+    "text": "C.2 Step 3: marking\n\n\n\n\n\n\n\n\nWhat you see\nLikely cause\nWhat to do\n\n\n\n\nSolution code failed before task ... or for task ...\nYour solution gives an error when run from a clean start\nRestart R and knit the solution, fix it, then run Step 3 again (Section 3.1)\n\n\nStep 3 stops and lists two files in one student’s folder\nThe folder has more than one .Rmd or .qmd\nMove the extra file out of submissions/ and run Step 3 again\n\n\nStep 3 stops because of a file in data/\ndata/ holds an .Rmd, .qmd or .html file\nRemove it. Only data files belong there\n\n\nA student is listed under “No .Rmd or .qmd submitted”\nThey uploaded only a knitted file, a zip or a Word document\nAsk for the code file, or mark by hand (Section 7.2)\n\n\nAssessment code failed for ... warnings\nYour marking code gives an error for some answers\nOpen the review page for that task and look for “Marking code failed for this answer”. Common causes are an unquoted object name and a missing [[\"vals_match\"]] (Section 4.5)\n\n\nA question has 0% or nearly 0% correct\nA problem with the marking code, the tolerance or the question\nLook at the answers on the review page before reviewing. Fix and re-mark if needed (Section 10.3)\n\n\nSLOW: marking code for ID ... took ...\nOne task’s marking code is slow, usually on a very large table\nIt is a warning only. Let it finish\n\n\nReview pages show cannot open file or does not exist on a graded task\nThe task reads a file that was not copied\nSet COPY_DATA &lt;- TRUE and RERUN_ALL &lt;- TRUE, run Step 0 and Step 3, then set RERUN_ALL back (Section 7.4)\n\n\nEvery student has an error such as could not find function on one task\nThe task uses a package that the solution’s setup chunk does not load\nAdd the library() call to the solution’s setup chunk and re-mark (Section 5.2)\n\n\nIt is taking a very long time\nA large class or large data\nCheck that progress lines are still appearing. You can stop and carry on later",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Troubleshooting</span>"
+    ]
+  },
+  {
+    "objectID": "app-troubleshooting.html#sec-trouble-review",
+    "href": "app-troubleshooting.html#sec-trouble-review",
+    "title": "Appendix C — Troubleshooting",
+    "section": "C.3 Steps 4 and 5: reviewing",
+    "text": "C.3 Steps 4 and 5: reviewing\n\n\n\n\n\n\n\n\nWhat you see\nLikely cause\nWhat to do\n\n\n\n\nStep 5 finds no reviews\nThe saved files are in Downloads, not reviews/\nMove the reviewed_....json files into reviews/ (Section 8.5)\n\n\nStep 5: WARNING: not yet reviewed\nA question’s page was not saved, or a new student has not been reviewed on it\nOpen that page, review, click Save Review, and run Step 5 again\n\n\nThe review page shows old marks after you changed the marking code\nA saved review wins over the automatic mark\nMove that question’s reviewed_....json out of reviews/ and run Step 4 again (Section 10.3)\n\n\nYour changes have gone after closing the page\nThe page was closed before Save Review\nOpen the same page in the same browser. Unsaved work is restored\n\n\nA card is highlighted\nThe mark was changed but the feedback was not\nEdit the feedback so that it fits the new mark\n\n\nA plot card says “No plot captured”\nThe code drew nothing: an empty chunk, an error, or a plot saved but not printed\nRead the code and decide (Section 8.4)\n\n\nA student’s cards are all “Not yet reviewed” again\nTheir file was replaced, so the old reviews no longer apply\nReview them again",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Troubleshooting</span>"
+    ]
+  },
+  {
+    "objectID": "app-troubleshooting.html#sec-trouble-grades",
+    "href": "app-troubleshooting.html#sec-trouble-grades",
+    "title": "Appendix C — Troubleshooting",
+    "section": "C.4 Steps 6 to 9: grades and feedback",
+    "text": "C.4 Steps 6 to 9: grades and feedback\n\n\n\n\n\n\n\n\nWhat you see\nLikely cause\nWhat to do\n\n\n\n\nStep 6: scheduleA.csv goes up to 22 points, but this assessment is out of ...\nThe grade table does not match the maximum score\nChange the points or edit the grade table (Section 3.4)\n\n\nStep 6: Some marks have not been reviewed\nA question has no saved review for some students\nSave that page and run Step 5\n\n\nStep 6: marked.rds was built from an earlier assessment_results.rds\nStep 3 was run again after the reviews were imported\nRun Steps 4 and 5, then Step 6\n\n\nSteps 8 or 9 stop and say the marks have changed since Step 6\nA review was changed after grades were calculated\nRun Step 6 again, then Step 8 or 9\n\n\nA feedback report shows the automatic mark, not your change\nThe review was not saved into reviews/, or Step 5 was not run again\nCheck the file is there, then run Steps 5, 6 and 8\n\n\nStep 8 can’t find a zip program\nNo zip program is installed\nOn Windows, install Rtools (Section 2.1)\n\n\nStep 8 wrote only a few reports\nFEEDBACK_ONLY_IDS is still set from an earlier run\nSet it to NULL, run Step 0, then Step 8\n\n\nStep 9: graded students “are not in the Moodle worksheet”\nThe worksheet is from a different assignment or group\nDownload the worksheet for this assignment again\n\n\nMoodle rejects the completed worksheet\nThe file was opened and re-saved in Excel\nRun Step 9 again and upload the file without opening it",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Troubleshooting</span>"
+    ]
+  },
+  {
+    "objectID": "app-troubleshooting.html#sec-trouble-help",
+    "href": "app-troubleshooting.html#sec-trouble-help",
+    "title": "Appendix C — Troubleshooting",
+    "section": "C.5 Getting help",
+    "text": "C.5 Getting help\nIf you are stuck, the most useful things to send to whoever supports assessR in your school are:\n\nthe step you were running;\nthe complete message from the console, copied as text;\nyour Step 0 settings.\n\nDo not send student submissions or review pages by email. If someone needs to see a student’s file to help, share it the way you would share any other piece of assessed work.",
+    "crumbs": [
+      "Reference",
+      "<span class='chapter-number'>C</span>  <span class='chapter-title'>Troubleshooting</span>"
+    ]
+  }
+]

@@ -1,0 +1,70 @@
+# Troubleshooting {#sec-troubleshooting}
+
+The pipeline's own messages nearly always say what is wrong and what to do, so read the whole message before anything else. This chapter covers the situations that come up most often, by step.
+
+Two fixes solve a large share of problems:
+
+- **Run Step 0 again.** Settings only take effect when the chunk is run.
+- **Run Steps 0, 1 and 2 again** after restarting R.
+
+## Before marking {#sec-trouble-before}
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| `could not find function` or `object 'TASK_NAMES' not found` | R was restarted, or an earlier step was skipped | Run Steps 0, 1 and 2 |
+| Step 0: `task-points.csv is missing rows for: ...` | `TASK_NAMES` has a task with no row of points | Add the row, or correct the number of tasks in `TASK_NAMES` |
+| Step 2b reports a chunk missing from one of your files | A chunk name differs between the solution, marking code and template | Make the names identical in all three files. Check capitals and zeros |
+| Step 2b: tasks "have both a full and a none level ... but are not in PLOT_TASKS" | A hand-marked task is not listed | Add it to `PLOT_TASKS` and run Step 0 again (@sec-step2b) |
+| Step 2b warns about data paths and `DATA_SUBDIR` | The template reads data from a different place than the setting says | Set `DATA_SUBDIR` to match the template (@sec-step0) |
+| Rendering the pipeline does nothing useful | The pipeline is not meant to be rendered | Run it chunk by chunk |
+
+## Step 3: marking {#sec-trouble-marking}
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| `Solution code failed before task ...` or `for task ...` | Your solution gives an error when run from a clean start | Restart R and knit the solution, fix it, then run Step 3 again (@sec-solution) |
+| Step 3 stops and lists two files in one student's folder | The folder has more than one `.Rmd` or `.qmd` | Move the extra file out of `submissions/` and run Step 3 again |
+| Step 3 stops because of a file in `data/` | `data/` holds an `.Rmd`, `.qmd` or `.html` file | Remove it. Only data files belong there |
+| A student is listed under "No .Rmd or .qmd submitted" | They uploaded only a knitted file, a zip or a Word document | Ask for the code file, or mark by hand (@sec-unmarked) |
+| `Assessment code failed for ...` warnings | Your marking code gives an error for some answers | Open the review page for that task and look for "Marking code failed for this answer". Common causes are an unquoted object name and a missing `[["vals_match"]]` (@sec-feedback-assess) |
+| A question has 0% or nearly 0% correct | A problem with the marking code, the tolerance or the question | Look at the answers on the review page before reviewing. Fix and re-mark if needed (@sec-rerun) |
+| `SLOW: marking code for ID ... took ...` | One task's marking code is slow, usually on a very large table | It is a warning only. Let it finish |
+| Review pages show `cannot open file` or `does not exist` on a graded task | The task reads a file that was not copied | Set `COPY_DATA <- TRUE` and `RERUN_ALL <- TRUE`, run Step 0 and Step 3, then set `RERUN_ALL` back (@sec-data-marking) |
+| Every student has an error such as `could not find function` on one task | The task uses a package that the solution's setup chunk does not load | Add the `library()` call to the solution's setup chunk and re-mark (@sec-packages-fair) |
+| It is taking a very long time | A large class or large data | Check that progress lines are still appearing. You can stop and carry on later |
+
+## Steps 4 and 5: reviewing {#sec-trouble-review}
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| Step 5 finds no reviews | The saved files are in Downloads, not `reviews/` | Move the `reviewed_....json` files into `reviews/` (@sec-save-review) |
+| Step 5: `WARNING: not yet reviewed` | A question's page was not saved, or a new student has not been reviewed on it | Open that page, review, click Save Review, and run Step 5 again |
+| The review page shows old marks after you changed the marking code | A saved review wins over the automatic mark | Move that question's `reviewed_....json` out of `reviews/` and run Step 4 again (@sec-rerun) |
+| Your changes have gone after closing the page | The page was closed before Save Review | Open the same page in the same browser. Unsaved work is restored |
+| A card is highlighted | The mark was changed but the feedback was not | Edit the feedback so that it fits the new mark |
+| A plot card says "No plot captured" | The code drew nothing: an empty chunk, an error, or a plot saved but not printed | Read the code and decide (@sec-plots-review) |
+| A student's cards are all "Not yet reviewed" again | Their file was replaced, so the old reviews no longer apply | Review them again |
+
+## Steps 6 to 9: grades and feedback {#sec-trouble-grades}
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| Step 6: `scheduleA.csv goes up to 22 points, but this assessment is out of ...` | The grade table does not match the maximum score | Change the points or edit the grade table (@sec-schedule) |
+| Step 6: `Some marks have not been reviewed` | A question has no saved review for some students | Save that page and run Step 5 |
+| Step 6: `marked.rds was built from an earlier assessment_results.rds` | Step 3 was run again after the reviews were imported | Run Steps 4 and 5, then Step 6 |
+| Steps 8 or 9 stop and say the marks have changed since Step 6 | A review was changed after grades were calculated | Run Step 6 again, then Step 8 or 9 |
+| A feedback report shows the automatic mark, not your change | The review was not saved into `reviews/`, or Step 5 was not run again | Check the file is there, then run Steps 5, 6 and 8 |
+| Step 8 can't find a zip program | No zip program is installed | On Windows, install Rtools (@sec-requirements) |
+| Step 8 wrote only a few reports | `FEEDBACK_ONLY_IDS` is still set from an earlier run | Set it to `NULL`, run Step 0, then Step 8 |
+| Step 9: graded students "are not in the Moodle worksheet" | The worksheet is from a different assignment or group | Download the worksheet for this assignment again |
+| Moodle rejects the completed worksheet | The file was opened and re-saved in Excel | Run Step 9 again and upload the file without opening it |
+
+## Getting help {#sec-trouble-help}
+
+If you are stuck, the most useful things to send to whoever supports assessR in your school are:
+
+- the step you were running;
+- the complete message from the console, copied as text;
+- your Step 0 settings.
+
+Do not send student submissions or review pages by email. If someone needs to see a student's file to help, share it the way you would share any other piece of assessed work.

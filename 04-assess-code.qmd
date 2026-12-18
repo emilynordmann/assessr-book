@@ -1,0 +1,340 @@
+# Writing the Marking Code {#sec-assess-code}
+
+```{r}
+#| label: setup-assess-code
+#| include: false
+# only needed for webexercises
+```
+
+<!-- checked for alt-text -->
+
+## Intended Learning Outcomes {#sec-ilo-assess-code .unnumbered .ilo}
+
+- [ ] Explain what `._ar`, `._as`, `._ac` and `._err` are
+- [ ] Choose a comparison function for a table, a number, a test result and a multiple-choice answer
+- [ ] Write a task with more than one criterion so that partial credit is possible
+- [ ] Add your own feedback for a wrong answer
+- [ ] Set up a plot task for marking by hand
+
+## Functions used {#sec-functions-assess-code .unnumbered}
+
+These functions are defined by the pipeline itself (in Step 1), so there is nothing to load. @sec-functions lists all of them.
+
+* tables: `tbls_identical()`, `tbl_same_dims()`, `tbl_same_nrows()`, `tbl_same_colnames()`, `tbl_has_cols()`, `tbl_cols_equal()`
+* values: `num_vals_close()`, `vec_vals_close()`, `chr_vecs_equal()`, `lgl_vecs_equal()`
+* other objects: `ttest_identical()`, `objs_identical()`
+* feedback: `add_feedback()`
+
+## Set-up {#sec-setup-assess-code .unnumbered}
+
+::: {.callout-tip .activity}
+1. Open your `assessr_example` project.
+2. From the `assessment/` folder, open `assess_code.Rmd`. Keep `solution.Rmd` open next to it.
+:::
+
+## What marking code looks like {#sec-anatomy-assess}
+
+The marking code file (the pipeline calls it the **assess code**) has one chunk per task, with the same chunk names as the solution. Each chunk is usually one to three lines long. Here is the whole of the chunk for Activity 2:
+
+````
+```{{r question02}}
+._ar$n_excluded <- num_vals_close("n_excluded", ._as, tolerance = 0.1)
+```
+````
+
+Read it from right to left: "is the student's `n_excluded` close to the solution's `n_excluded`? Record the answer as a criterion called `n_excluded`."
+
+Those odd names starting with a dot and an underscore are four objects that the pipeline creates for you, fresh for every student and every task.
+
+| Object | What it is | What you do with it |
+|---|---|---|
+| `._ar` | The **a**ssessment **r**esults: an empty list | Write one `TRUE` or `FALSE` to it for each criterion |
+| `._as` | The **a**ssessment **s**olution: everything the solution had made by the end of this task | Pass it to the comparison functions |
+| `._ac` | The **a**ssessment **c**ode: the student's code for this task, as text | Search it, if you care **how** they got the answer |
+| `._err` | `TRUE` if the student's code gave an error | Use it in your own checks |
+
+Your marking code runs in the same place as the student's code has just run, so the student's objects are simply there. That is why the comparison functions only need the object's **name** in quotes: `"n_excluded"` means "the student's object called `n_excluded`", and by default it is compared with the object of the same name in `._as`.
+
+::: {.callout-warning}
+## Quotes around the object name
+
+The name goes in quotes. `num_vals_close(n_excluded, ._as)` without them passes the student's **value** where a name is expected, and the marking code fails for every student. If a student never made the object, it fails in a different way. Either way, Step 3 warns you with `Assessment code failed for ...`, and the review page for that answer says "Marking code failed for this answer".
+:::
+
+### Naming your criteria
+
+Whatever comes after `._ar$` is the criterion's name. You choose it. It appears next to a tick box on the review page, so make it something a co-marker will understand: `clean_table` is better than `c1`.
+
+Each **different** name is one criterion. If you write to the same name twice, the second result replaces the first and you still have one criterion.
+
+## Checking a table {#sec-tables-assess}
+
+Most data-skills tasks end in a table, and `tbls_identical()` is the function you will use most.
+
+```r
+._ar$clean_table <- tbls_identical("dat_clean", ._as)
+```
+
+It is `TRUE` when the student's table has the same column names as the solution's and the same values in every column.
+
+- The **order of the rows** doesn't matter.
+- The **order of the columns** doesn't matter.
+- **Capital letters in column names** do matter, unless you add `ignore.case = TRUE`.
+- A factor column matches a text column with the same values.
+- Numbers have to agree to about eight significant figures, so a rounded column does not match.
+
+That last point catches a lot of students, so decide what you want. Either tell students not to round and mean it, or give partial credit for a table that is nearly right. For that you need a second criterion.
+
+### More than one criterion
+
+A table that is not identical might still be mostly right. The other table functions each check one thing:
+
+| Function | `TRUE` when the student's table... |
+|---|---|
+| `tbl_same_nrows("tbl", ._as)` | has the same number of rows |
+| `tbl_same_dims("tbl", ._as)` | has the same number of rows and columns |
+| `tbl_same_colnames("tbl", ._as)` | has the same column names |
+| `tbl_has_cols("tbl", c("a", "b"))` | has at least the columns you list |
+| `tbl_cols_equal("tbl", "col", ._as)` | has the same values in one column |
+
+Activity 1 in the example uses two criteria:
+
+````
+```{{r question01}}
+._ar$clean_rows <- tbl_same_nrows("dat_clean", ._as, add = FALSE)
+._ar$clean_table <- tbls_identical("dat_clean", ._as)
+```
+````
+
+Think about what different students get.
+
+| What the student did | `clean_rows` | `clean_table` | Credit |
+|---|---|---|---|
+| Everything right | `TRUE` | `TRUE` | Full (4) |
+| Filtered, but kept all six columns | `TRUE` | `FALSE` | Partial (2) |
+| Didn't filter | `FALSE` | `FALSE` | None (0) |
+| Called the table something else | `FALSE` | `FALSE` | None (0) |
+
+The first criterion is the "easier" one: it rewards getting the right participants even if the columns are wrong.
+
+::: {.callout-note}
+## What does `add = FALSE` do?
+
+Every comparison function writes a line of feedback for the student. Two functions looking at the same table often say the same thing twice, for example "you did not define `dat_clean`" for both criteria. `add = FALSE` tells a function to keep quiet and leave the talking to the other one. It makes no difference to the mark.
+:::
+
+::: {.callout-tip .activity}
+Look at the chunk for `question03` in `assess_code.Rmd` and at Activity 3 in the solution.
+
+* How many criteria does `question03` have? `r fitb(2)`
+* A student makes the right table but rounds both statistics to two decimal places. What credit do they get? `r mcq(c("Full", answer = "Partial", "None"))`
+* A student summarises `dat` when they should have used `dat_clean`, so their numbers are wrong but the table has two rows and four columns. What credit do they get? `r mcq(c("Full", answer = "Partial", "None"))`
+
+`r hide("Explain these answers")`
+The two criteria are `summary_dims` (right shape) and `summary_table` (identical). Both of these students have a table of the right shape with the wrong values in it, so both meet one of two criteria.
+
+You might feel that the second student deserves less than the first. That is a design decision: if it matters, add a criterion that tells them apart, such as `tbl_cols_equal("group_summary", "n", ._as)`, which only the first student would meet.
+`r unhide()`
+:::
+
+## Checking a number {#sec-numbers-assess}
+
+`num_vals_close()` checks a single number.
+
+```r
+._ar$n_excluded <- num_vals_close("n_excluded", ._as, tolerance = 0.1)
+```
+
+It is `TRUE` when the student's value is within `tolerance` of the solution's. The default tolerance is 0.002, and it is an **absolute** difference, not a percentage. That default suits a statistic reported to two or three decimal places and almost nothing else, so set the tolerance yourself for every question.
+
+| The answer is... | A sensible tolerance | Why |
+|---|---|---|
+| A count, such as 8 | `0.1` | It has to be exactly right |
+| A mean reported to 2 decimal places, such as 36.57 | `0.005` | Allows rounding to 2 places but nothing looser |
+| A *p*-value, such as 0.0004 | `1e-5` | The default would accept 0.0012 |
+| A large number, such as 15234.5 | `0.5` or more | The default would reject sensible rounding |
+
+The function is strict about what counts as "a single number". A value in quotes (`"8"`) is not a number. Several values (`c(8, 12)`) never count, even if one of them is right. In both cases the student's feedback says what was wrong.
+
+For a vector of numbers, use `vec_vals_close()`, which works the same way and also checks the length.
+
+::: {.callout-tip .activity}
+In `solution.Rmd`, change nothing, but imagine Activity 2 asked for the **proportion** of participants who were excluded. The right answer would be 8 / 120 = 0.0667.
+
+* With the default tolerance of 0.002, would a student who answered `0.07` get the mark? `r mcq(c("Yes", answer = "No"))`
+* Would a student who answered `0.065` get the mark? `r mcq(c(answer = "Yes", "No"))`
+
+`r hide("Explain these answers")`
+0.07 is 0.0033 away from the solution, which is outside the tolerance, and 0.065 is 0.0017 away, which is inside it. Whether either of those is "right" depends on what you asked for. If the instructions said "to two decimal places", then 0.07 is the correct answer and the default tolerance would mark it wrong. You would want something like `tolerance = 0.005`.
+`r unhide()`
+:::
+
+## Checking a multiple-choice answer {#sec-mcq-assess}
+
+There is no special function for multiple choice. Ask students to save the **number** of their answer, and check it with `num_vals_close()`.
+
+````
+```{{r question05}}
+._ar$answer_q5 <- num_vals_close("answer_q5", ._as, tolerance = 0.1)
+
+if (!._ar$answer_q5[["vals_match"]]) {
+  add_feedback("* the mean was higher in the app group and p < .05. Option 4 goes beyond what a t-test on wellbeing can tell us")
+}
+```
+````
+
+The `if` block is new, and it brings us to feedback.
+
+## Adding your own feedback {#sec-feedback-assess}
+
+The comparison functions write standard feedback: "your table `dat_clean` matched the solution table", "your answer was `4`; the correct answer was `2`" and so on. It is accurate, and it is not very helpful to a student who wants to know **why**.
+
+`add_feedback()` adds a line of your own. Wrap it in `if` so that only the students who need it see it.
+
+```r
+if (!._ar$summary_table) {
+  add_feedback("* check that you used `dat_clean`, not `dat`, and that you did not round the values")
+}
+```
+
+Read `!._ar$summary_table` as "if the `summary_table` criterion was **not** met".
+
+Feedback is shown to students as Markdown, so start each line with `* ` to make a bullet point, and put code in backticks.
+
+::: {.callout-warning}
+## `[["vals_match"]]` for values, nothing for tables
+
+The table functions return a single `TRUE` or `FALSE`, so `if (!._ar$summary_table)` works. The value functions (`num_vals_close()`, `vec_vals_close()`, `chr_vecs_equal()`, `lgl_vecs_equal()` and `ttest_identical()`) return two or three named results, and the one that decides the mark is called `vals_match`. Use `[["vals_match"]]` to pick it out:
+
+```r
+if (!._ar$answer_q5[["vals_match"]]) {
+```
+
+If you forget, R stops with `the condition has length > 1`, and the review page says "Marking code failed for this answer". The mark has already been recorded correctly by then, but your feedback is not added.
+:::
+
+The best feedback lines come from knowing the common mistakes. You often don't know them until you have seen the submissions, and that is fine: you can change the marking code and mark again (@sec-rerun), or type feedback straight into the review page (@sec-review).
+
+::: {.callout-tip .activity}
+Write an `if` block for `question02` that tells a student whose `n_excluded` is wrong to compare the number of rows in `dat` and `dat_clean`.
+
+`r hide("Solution")`
+```r
+._ar$n_excluded <- num_vals_close("n_excluded", ._as, tolerance = 0.1)
+
+if (!._ar$n_excluded[["vals_match"]]) {
+  add_feedback("* compare the number of rows in `dat` and `dat_clean`")
+}
+```
+`r unhide()`
+
+If you add it to `assess_code.Rmd`, save the file. You'll see how to re-mark with changed marking code in @sec-rerun.
+:::
+
+## Checking a test result {#sec-tests-assess}
+
+For a *t*-test saved with `t.test()`, use `ttest_identical()`.
+
+```r
+._ar$wellbeing_test <- ttest_identical("wellbeing_test", ._as)
+```
+
+It compares the *t*-value, the degrees of freedom, the *p*-value and the group means, with a small tolerance. It ignores the parts of the object that record how the student typed the call, so `t.test(wellbeing ~ group, data = dat_clean)` and `t.test(dat_clean$wellbeing ~ dat_clean$group)` both match.
+
+It does **not** ignore real differences. A student who adds `var.equal = TRUE` has run a different test with different degrees of freedom, and does not match.
+
+For anything else, such as a correlation or a model, the most robust approach is to ask students to pull out the number you care about and check that with `num_vals_close()`:
+
+> Save the correlation coefficient as a single number called `r_value`.
+
+There is also `objs_identical()`, which checks that two objects are exactly the same in every respect. It is too strict for most things: two models fitted to the same data in slightly different ways are not "identical" to R. Use it only for simple objects.
+
+## Plot tasks {#sec-plots-assess}
+
+The pipeline can't tell a good plot from a bad one, so it doesn't try. For a plot task, the marking code sets up **levels** for you to choose from on the review page.
+
+````
+```{{r question06}}
+._ar$fig_complete <- TRUE
+._ar$fig_partial <- FALSE
+._ar$fig_none <- FALSE
+```
+````
+
+The rules for plot tasks are different from every other task.
+
+- Each criterion's name has to **end** in a level: `_complete` (or `_full`), `_partial` or `_none`. What comes before is up to you.
+- There must be exactly one complete level and exactly one none level. The partial level is optional.
+- Exactly one of them is `TRUE`. That is the mark a plot gets if you don't change it.
+- The task has to be listed in `PLOT_TASKS` in Step 0 (@sec-step0).
+
+On the review page you see the student's plot next to the solution's and choose one level. The points for each level come from `task-points.csv` in the usual way.
+
+::: {.callout-important}
+## Plots start with full credit
+
+Your marking code gives every student the complete level, so in the automatic marks every plot has full credit, including an empty chunk. Nothing is final until you have reviewed it, but if you skipped the review, every student would get full marks for the plot.
+
+The review page is a little smarter than the automatic marks. A plot that was drawn starts at Full credit, and an answer that was blank or gave an error starts at No credit. Either way, you look at every plot and choose.
+:::
+
+### More than one partial level
+
+If your marking scheme has more than three levels for a plot, add criteria ending in `_partial2`, `_partial3` and so on, and add columns with the same names to `task-points.csv`:
+
+```text
+task,full_points,partial_points,partial2_points,none_points,label
+question06,6,4,2,0,Activity 6
+```
+
+Leave the extra columns blank for tasks that don't use them.
+
+### Other tasks you want to mark by hand
+
+A "plot task" is really any task where a person picks a level. If you have a written interpretation or a "choose your own analysis" question, set it up in exactly the same way and list it in `PLOT_TASKS`. The review page will say "No plot captured" for it, which you can ignore.
+
+## Checking how the answer was made {#sec-code-assess}
+
+Sometimes the right number isn't enough: you want to know that the student calculated it. `._ac` holds the student's code as text, and two helper functions search it.
+
+`code_includes()` is `TRUE` if the code calls a function. It ignores anything in a comment.
+
+```r
+._ar$used_summarise <- code_includes("summarise", ._ac)
+```
+
+`def_by_code()` is `FALSE` if the student just typed a number in, as in `n_excluded <- 8`.
+
+```r
+._ar$n_excluded <- num_vals_close("n_excluded", ._as, tolerance = 0.1)
+._ar$n_by_code <- def_by_code("n_excluded", ._ac)
+```
+
+Use these sparingly. There is usually more than one good way to write the code, and a check for `summarise` fails the student who wrote `summarize` or used `count()`. Checking **what** was made is nearly always fairer than checking **how**.
+
+## Putting it together {#sec-together-assess}
+
+::: {.callout-tip .activity}
+You add a seventh activity to the Sleep Study Portfolio:
+
+> Create a table called `pet_summary` with one row for each type of `pet`, and two columns called `n` and `mean_sleep`. Then save the mean hours of sleep for cat owners as a single number called `cat_sleep`, rounded to 2 decimal places.
+
+Write the marking code chunk for `question07`. It should give full credit when both objects are right and partial credit when one is.
+
+`r hide("One possible solution")`
+````
+```{{r question07}}
+._ar$pet_summary <- tbls_identical("pet_summary", ._as)
+._ar$cat_sleep <- num_vals_close("cat_sleep", ._as, tolerance = 0.005)
+
+if (!._ar$pet_summary) {
+  add_feedback("* group by `pet`, then use `summarise()` to count the rows and take the mean of `sleep_hours`")
+}
+```
+````
+
+There are two criteria with different names, so meeting one of them gives Partial. The tolerance of 0.005 accepts the unrounded mean and the mean rounded to two places.
+
+You would also need to add the chunk to the solution and the template, add a row to `task-points.csv`, and change the points so that the total still matches the grade table.
+`r unhide()`
+:::
